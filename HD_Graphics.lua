@@ -50,98 +50,138 @@ local ColorCorrection = getOrCreate(Lighting, "ColorCorrectionEffect", "SY_Color
 local SunRays = getOrCreate(Lighting, "SunRaysEffect", "SY_SunRays")
 local DepthOfField = getOrCreate(Lighting, "DepthOfFieldEffect", "SY_DepthOfField")
 
-local Presets = {
-	GoldenSunset = {
-		Brightness = 2.75,
-		Exposure = 0.08,
+local FairHDByPeriod = {
+	Dawn = {
+		Brightness = 2.35,
+		Exposure = 0.02,
 		Shadows = true,
-		ShadowSoftness = 0.25,
+		ShadowSoftness = 0.22,
 		EnvDiffuse = 1.0,
-		EnvSpecular = 1.0,
-		GeographicLatitude = 16,
-		ClockTime = 17.5,
-		Ambient = Color3.fromRGB(68, 54, 48),
-		OutdoorAmbient = Color3.fromRGB(118, 92, 74),
-		ColorShift_Top = Color3.fromRGB(255, 204, 152),
-		ColorShift_Bottom = Color3.fromRGB(66, 52, 46),
-
-		AtmoDensity = 0.26,
-		AtmoOffset = 0.22,
-		AtmoGlare = 0.45,
-		AtmoHaze = 1.35,
-		AtmoColor = Color3.fromRGB(246, 198, 154),
-		AtmoDecay = Color3.fromRGB(128, 102, 114),
-
-		BloomIntensity = 0.42,
-		BloomSize = 26,
-		BloomThreshold = 1.05,
-		Contrast = 0.16,
-		Saturation = 0.14,
-		TintColor = Color3.fromRGB(255, 224, 192),
-		SunRaysIntensity = 0.11,
-		SunRaysSpread = 0.82,
-		DofEnabled = false
-	},
-	CrispContrast = {
-		Brightness = 2.15,
-		Exposure = -0.02,
-		Shadows = true,
-		ShadowSoftness = 0.16,
-		EnvDiffuse = 0.95,
 		EnvSpecular = 1.0,
 		GeographicLatitude = 24,
-		ClockTime = 16.0,
-		Ambient = Color3.fromRGB(36, 38, 44),
-		OutdoorAmbient = Color3.fromRGB(64, 68, 78),
-		ColorShift_Top = Color3.fromRGB(255, 240, 218),
-		ColorShift_Bottom = Color3.fromRGB(38, 40, 46),
+		Ambient = Color3.fromRGB(48, 48, 56),
+		OutdoorAmbient = Color3.fromRGB(82, 82, 94),
+		ColorShift_Top = Color3.fromRGB(255, 224, 198),
+		ColorShift_Bottom = Color3.fromRGB(46, 46, 54),
 
-		AtmoDensity = 0.08,
-		AtmoOffset = 0.06,
-		AtmoGlare = 0.06,
-		AtmoHaze = 0.25,
-		AtmoColor = Color3.fromRGB(186, 204, 226),
-		AtmoDecay = Color3.fromRGB(92, 112, 140),
+		AtmoDensity = 0.12,
+		AtmoOffset = 0.10,
+		AtmoGlare = 0.14,
+		AtmoHaze = 0.45,
+		AtmoColor = Color3.fromRGB(218, 204, 198),
+		AtmoDecay = Color3.fromRGB(106, 108, 132),
 
-		BloomIntensity = 0.16,
-		BloomSize = 18,
-		BloomThreshold = 1.35,
-		Contrast = 0.24,
-		Saturation = 0.12,
-		TintColor = Color3.fromRGB(255, 246, 234),
-		SunRaysIntensity = 0.04,
-		SunRaysSpread = 0.58,
+		BloomIntensity = 0.26,
+		BloomSize = 20,
+		BloomThreshold = 1.18,
+		Contrast = 0.18,
+		Saturation = 0.09,
+		TintColor = Color3.fromRGB(255, 244, 234),
+		SunRaysIntensity = 0.06,
+		SunRaysSpread = 0.68,
 		DofEnabled = false
 	},
-	RealisticDetail = {
-		Brightness = 2.40,
-		Exposure = 0.03,
+	Day = {
+		Brightness = 2.35,
+		Exposure = -0.01,
 		Shadows = true,
-		ShadowSoftness = 0.28,
+		ShadowSoftness = 0.18,
 		EnvDiffuse = 1.0,
 		EnvSpecular = 1.0,
-		GeographicLatitude = 28,
-		ClockTime = 16.0,
-		Ambient = Color3.fromRGB(56, 60, 70),
-		OutdoorAmbient = Color3.fromRGB(88, 96, 110),
-		ColorShift_Top = Color3.fromRGB(255, 246, 232),
-		ColorShift_Bottom = Color3.fromRGB(58, 62, 70),
+		GeographicLatitude = 26,
+		Ambient = Color3.fromRGB(48, 52, 60),
+		OutdoorAmbient = Color3.fromRGB(78, 86, 98),
+		ColorShift_Top = Color3.fromRGB(255, 250, 242),
+		ColorShift_Bottom = Color3.fromRGB(48, 52, 60),
 
-		AtmoDensity = 0.18,
-		AtmoOffset = 0.15,
+		AtmoDensity = 0.10,
+		AtmoOffset = 0.08,
+		AtmoGlare = 0.08,
+		AtmoHaze = 0.32,
+		AtmoColor = Color3.fromRGB(194, 214, 236),
+		AtmoDecay = Color3.fromRGB(98, 122, 152),
+
+		BloomIntensity = 0.22,
+		BloomSize = 18,
+		BloomThreshold = 1.25,
+		Contrast = 0.20,
+		Saturation = 0.09,
+		TintColor = Color3.fromRGB(255, 252, 248),
+		SunRaysIntensity = 0.05,
+		SunRaysSpread = 0.62,
+		DofEnabled = false
+	},
+	Sunset = {
+		Brightness = 2.45,
+		Exposure = 0.02,
+		Shadows = true,
+		ShadowSoftness = 0.22,
+		EnvDiffuse = 1.0,
+		EnvSpecular = 1.0,
+		GeographicLatitude = 20,
+		Ambient = Color3.fromRGB(54, 46, 44),
+		OutdoorAmbient = Color3.fromRGB(92, 78, 68),
+		ColorShift_Top = Color3.fromRGB(255, 218, 176),
+		ColorShift_Bottom = Color3.fromRGB(52, 44, 42),
+
+		AtmoDensity = 0.14,
+		AtmoOffset = 0.12,
 		AtmoGlare = 0.18,
-		AtmoHaze = 0.70,
-		AtmoColor = Color3.fromRGB(204, 218, 236),
-		AtmoDecay = Color3.fromRGB(118, 138, 166),
+		AtmoHaze = 0.58,
+		AtmoColor = Color3.fromRGB(234, 198, 166),
+		AtmoDecay = Color3.fromRGB(114, 98, 110),
 
 		BloomIntensity = 0.28,
 		BloomSize = 22,
-		BloomThreshold = 1.20,
-		Contrast = 0.14,
-		Saturation = 0.07,
-		TintColor = Color3.fromRGB(255, 250, 244),
-		SunRaysIntensity = 0.06,
-		SunRaysSpread = 0.70,
+		BloomThreshold = 1.16,
+		Contrast = 0.19,
+		Saturation = 0.10,
+		TintColor = Color3.fromRGB(255, 236, 214),
+		SunRaysIntensity = 0.07,
+		SunRaysSpread = 0.72,
+		DofEnabled = false
+	},
+	Night = {
+		Brightness = 2.05,
+		Exposure = 0.05,
+		Shadows = true,
+		ShadowSoftness = 0.22,
+		EnvDiffuse = 1.0,
+		EnvSpecular = 1.0,
+		GeographicLatitude = 22,
+		Ambient = Color3.fromRGB(30, 35, 50),
+		OutdoorAmbient = Color3.fromRGB(46, 54, 76),
+		ColorShift_Top = Color3.fromRGB(165, 190, 232),
+		ColorShift_Bottom = Color3.fromRGB(26, 30, 42),
+
+		AtmoDensity = 0.11,
+		AtmoOffset = 0.08,
+		AtmoGlare = 0.12,
+		AtmoHaze = 0.42,
+		AtmoColor = Color3.fromRGB(92, 114, 152),
+		AtmoDecay = Color3.fromRGB(40, 52, 78),
+
+		BloomIntensity = 0.34,
+		BloomSize = 22,
+		BloomThreshold = 1.02,
+		Contrast = 0.20,
+		Saturation = 0.09,
+		TintColor = Color3.fromRGB(234, 242, 255),
+		SunRaysIntensity = 0.03,
+		SunRaysSpread = 0.55,
+		DofEnabled = false
+	}
+}
+
+local Modes = {
+	EqualHD = {
+		Label = "Equal HD",
+		ClockTime = 21.5,
+		DofEnabled = false
+	},
+	CrispHD = {
+		Label = "Crisp HD",
+		ClockTime = 16.0,
 		DofEnabled = false
 	}
 }
@@ -164,14 +204,14 @@ local TargetMaterials = {
 
 local State = {
 	HDEnabled = false,
-	ActivePreset = "GoldenSunset",
+	ActiveMode = "EqualHD",
 	SunRaysEnabled = true,
 	DofEnabled = false,
 	TextureEnabled = false,
 	FarCullEnabled = false,
 	FPSEnabled = false,
 	FPSCap = 120,
-	ClockTime = 17.5,
+	ClockTime = 21.5,
 	CustomClockTime = nil
 }
 
@@ -212,6 +252,41 @@ local function formatClock(t)
 	local hh = math.floor(t) % 24
 	local mm = math.floor((t - math.floor(t)) * 60)
 	return string.format("%02d:%02d", hh, mm)
+end
+
+local function getTimePeriodName(t)
+	local h = t % 24
+	if h >= 19.0 or h < 5.0 then
+		return "Night"
+	elseif h < 10.0 then
+		return "Dawn"
+	elseif h < 16.0 then
+		return "Day"
+	else
+		return "Sunset"
+	end
+end
+
+local function buildFairConfig(modeName, clockValue)
+	local period = getTimePeriodName(clockValue)
+	local base = FairHDByPeriod[period] or FairHDByPeriod.Night
+	local cfg = {}
+	for k, v in pairs(base) do
+		cfg[k] = v
+	end
+
+	if modeName == "CrispHD" then
+		cfg.Brightness = math.max(1.85, cfg.Brightness - 0.12)
+		cfg.Exposure = cfg.Exposure - 0.02
+		cfg.Contrast = cfg.Contrast + 0.05
+		cfg.AtmoDensity = math.max(0.06, cfg.AtmoDensity - 0.04)
+		cfg.AtmoGlare = math.max(0.05, cfg.AtmoGlare - 0.04)
+		cfg.AtmoHaze = math.max(0.20, cfg.AtmoHaze - 0.15)
+		cfg.BloomIntensity = math.max(0.16, cfg.BloomIntensity - 0.06)
+		cfg.BloomThreshold = math.max(1.08, cfg.BloomThreshold + 0.08)
+	end
+
+	return cfg
 end
 
 local function restoreFarParts()
@@ -384,8 +459,8 @@ local function applyGraphicsConfig(cfg)
 		Atmosphere.Offset = cfg.AtmoOffset
 		Atmosphere.Glare = cfg.AtmoGlare
 		Atmosphere.Haze = cfg.AtmoHaze
-		Atmosphere.Color = cfg.AtmoColor or Color3.fromRGB(246, 198, 154)
-		Atmosphere.Decay = cfg.AtmoDecay or Color3.fromRGB(128, 102, 114)
+		Atmosphere.Color = cfg.AtmoColor
+		Atmosphere.Decay = cfg.AtmoDecay
 	end)
 
 	pcall(function()
@@ -486,7 +561,7 @@ local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -80, 1, 0)
 TitleLabel.Position = UDim2.fromOffset(12, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "SYGRAPHICS SYSTEM"
+TitleLabel.Text = "SYGRAPHICS ALL-TIME HD"
 TitleLabel.TextColor3 = Color3.fromRGB(240, 242, 255)
 TitleLabel.TextSize = 14
 TitleLabel.Font = Enum.Font.GothamBold
@@ -581,15 +656,14 @@ PresetRow.Parent = Body
 
 local PresetLayout = Instance.new("UIListLayout")
 PresetLayout.FillDirection = Enum.FillDirection.Horizontal
-PresetLayout.Padding = UDim.new(0, 5)
+PresetLayout.Padding = UDim.new(0, 6)
 PresetLayout.Parent = PresetRow
 
-local presetList = {
-	{ key = "GoldenSunset", label = "Sunset" },
-	{ key = "CrispContrast", label = "Crisp" },
-	{ key = "RealisticDetail", label = "Realistic" }
+local modeList = {
+	{ key = "EqualHD", label = "Equal HD" },
+	{ key = "CrispHD", label = "Crisp HD" }
 }
-local presetButtons = {}
+local modeButtons = {}
 
 local FarCullBtn = makeButton("Far Cull: OFF", 3)
 local TextureBtn = makeButton("Texture Detail: OFF", 4)
@@ -607,7 +681,7 @@ local TimeInputBox = Instance.new("TextBox")
 TimeInputBox.Size = UDim2.new(0.7, -4, 1, 0)
 TimeInputBox.Position = UDim2.new(0, 0, 0, 0)
 TimeInputBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 17.5)"
+TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 13:00)"
 TimeInputBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
 TimeInputBox.Text = ""
 TimeInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -642,16 +716,17 @@ SetTimeCorner.Parent = SetTimeBtn
 local FPSBtn = makeButton("FPS Cap: Default", 9)
 
 local function syncUI()
+	local periodLabel = getTimePeriodName(State.ClockTime)
 	if State.HDEnabled then
-		ToggleHDBtn.Text = "HD Graphics: ON (" .. State.ActivePreset .. ")"
+		ToggleHDBtn.Text = "HD Graphics: ON (" .. periodLabel .. ")"
 		ToggleHDBtn.BackgroundColor3 = Color3.fromRGB(35, 155, 95)
 	else
 		ToggleHDBtn.Text = "HD Graphics: OFF"
 		ToggleHDBtn.BackgroundColor3 = Color3.fromRGB(45, 110, 220)
 	end
 
-	for key, btn in pairs(presetButtons) do
-		if key == State.ActivePreset then
+	for key, btn in pairs(modeButtons) do
+		if key == State.ActiveMode then
 			btn.BackgroundColor3 = Color3.fromRGB(65, 85, 130)
 			btn.TextColor3 = Color3.fromRGB(255, 255, 255)
 		else
@@ -664,22 +739,28 @@ local function syncUI()
 	TextureBtn.Text = "Texture Detail: " .. (State.TextureEnabled and "ON" or "OFF")
 	SunRaysBtn.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF")
 	DofBtn.Text = "Depth Of Field: " .. (State.DofEnabled and "ON" or "OFF")
-	TimeBtn.Text = "Time of Day: " .. formatClock(State.ClockTime)
+	TimeBtn.Text = "Time of Day: " .. formatClock(State.ClockTime) .. " (" .. periodLabel .. ")"
 end
 
-local function applyPreset(presetName, keepCustomTime)
-	local cfg = Presets[presetName]
-	if not cfg then return end
-	State.ActivePreset = presetName
+local function refreshActiveGraphics()
+	if not State.HDEnabled then return end
+	local eff = buildFairConfig(State.ActiveMode, State.ClockTime)
+	applyGraphicsConfig(eff)
+end
+
+local function applyMode(modeName, keepCustomTime)
+	local m = Modes[modeName]
+	if not m then return end
+	State.ActiveMode = modeName
 	State.HDEnabled = true
 	if keepCustomTime and State.CustomClockTime ~= nil then
 		State.ClockTime = State.CustomClockTime
 	else
 		State.CustomClockTime = nil
-		State.ClockTime = cfg.ClockTime
+		State.ClockTime = m.ClockTime
 	end
-	State.DofEnabled = cfg.DofEnabled
-	applyGraphicsConfig(cfg)
+	State.DofEnabled = m.DofEnabled
+	refreshActiveGraphics()
 	syncUI()
 end
 
@@ -690,6 +771,7 @@ local function applyManualClock()
 		State.CustomClockTime = parsed
 		pcall(function() Lighting.ClockTime = parsed end)
 		TimeInputBox.Text = formatClock(parsed)
+		refreshActiveGraphics()
 		syncUI()
 	else
 		TimeInputBox.Text = ""
@@ -697,9 +779,9 @@ local function applyManualClock()
 	end
 end
 
-for _, item in ipairs(presetList) do
+for _, item in ipairs(modeList) do
 	local pb = Instance.new("TextButton")
-	pb.Size = UDim2.new(1 / #presetList, -4, 1, 0)
+	pb.Size = UDim2.new(1 / #modeList, -4, 1, 0)
 	pb.BackgroundColor3 = Color3.fromRGB(36, 36, 48)
 	pb.Text = item.label
 	pb.TextColor3 = Color3.fromRGB(220, 222, 235)
@@ -710,10 +792,10 @@ for _, item in ipairs(presetList) do
 	local pc = Instance.new("UICorner")
 	pc.CornerRadius = UDim.new(0, 6)
 	pc.Parent = pb
-	presetButtons[item.key] = pb
+	modeButtons[item.key] = pb
 
 	pb.MouseButton1Click:Connect(function()
-		applyPreset(item.key, false)
+		applyMode(item.key, true)
 	end)
 end
 
@@ -730,7 +812,7 @@ FPSLabel.Parent = Body
 
 ToggleHDBtn.MouseButton1Click:Connect(function()
 	if not State.HDEnabled then
-		applyPreset(State.ActivePreset, true)
+		applyMode(State.ActiveMode, true)
 	else
 		disableHD()
 		syncUI()
@@ -761,7 +843,7 @@ DofBtn.MouseButton1Click:Connect(function()
 	syncUI()
 end)
 
-local timeCycle = { 7.5, 12.0, 16.0, 17.5, 22.0 }
+local timeCycle = { 7.5, 13.0, 16.5, 21.5, 23.0 }
 local timeIdx = 4
 TimeBtn.MouseButton1Click:Connect(function()
 	timeIdx = (timeIdx % #timeCycle) + 1
@@ -770,6 +852,7 @@ TimeBtn.MouseButton1Click:Connect(function()
 	State.CustomClockTime = t
 	TimeInputBox.Text = formatClock(t)
 	pcall(function() Lighting.ClockTime = t end)
+	refreshActiveGraphics()
 	syncUI()
 end)
 
