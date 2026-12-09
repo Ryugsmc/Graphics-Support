@@ -162,7 +162,7 @@ local State = {
 
 	UIScale = 1.0,
 	UIWidth = 320,
-	UIHeight = 520,
+	UIHeight = 545,
 	UITransparency = 0.0,
 	UIPosX = 24,
 	UIPosY = 24
@@ -467,19 +467,15 @@ MiniStroke.Color = Color3.fromRGB(120, 220, 255)
 MiniStroke.Thickness = 1.2
 MiniStroke.Parent = MiniToggle
 
-local Body = Instance.new("ScrollingFrame")
+local Body = Instance.new("Frame")
 Body.Name = "Body"
 Body.Size = UDim2.new(1, -24, 1, -50)
 Body.Position = UDim2.fromOffset(12, 44)
 Body.BackgroundTransparency = 1
-Body.BorderSizePixel = 0
-Body.ScrollBarThickness = 4
-Body.CanvasSize = UDim2.new(0, 0, 0, 0)
-Body.AutomaticCanvasSize = Enum.AutomaticSize.Y
 Body.Parent = MainFrame
 
 local Layout = Instance.new("UIListLayout")
-Layout.Padding = UDim.new(0, 7)
+Layout.Padding = UDim.new(0, 6)
 Layout.SortOrder = Enum.SortOrder.LayoutOrder
 Layout.Parent = Body
 
@@ -488,12 +484,12 @@ local styledInputs = {}
 
 local function makeButton(text, order, bgColor)
 	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, 0, 0, 32)
+	btn.Size = UDim2.new(1, 0, 0, 28)
 	btn.LayoutOrder = order
 	btn.BackgroundColor3 = bgColor or Color3.fromRGB(34, 34, 44)
 	btn.Text = text
 	btn.TextColor3 = Color3.fromRGB(245, 245, 250)
-	btn.TextSize = 13
+	btn.TextSize = 12
 	btn.Font = Enum.Font.GothamSemibold
 	btn.Parent = Body
 
@@ -508,7 +504,7 @@ end
 local ToggleHDBtn = makeButton("HD Graphics: OFF", 1, Color3.fromRGB(45, 110, 220))
 
 local PresetRow = Instance.new("Frame")
-PresetRow.Size = UDim2.new(1, 0, 0, 30)
+PresetRow.Size = UDim2.new(1, 0, 0, 28)
 PresetRow.LayoutOrder = 2
 PresetRow.BackgroundTransparency = 1
 PresetRow.Parent = Body
@@ -531,7 +527,7 @@ local DofBtn = makeButton("Depth Of Field: OFF", 5)
 local TimeBtn = makeButton("Time of Day: " .. formatClock(State.ClockTime), 6)
 
 local TimeInputRow = Instance.new("Frame")
-TimeInputRow.Size = UDim2.new(1, 0, 0, 30)
+TimeInputRow.Size = UDim2.new(1, 0, 0, 28)
 TimeInputRow.LayoutOrder = 7
 TimeInputRow.BackgroundTransparency = 1
 TimeInputRow.Parent = Body
@@ -552,11 +548,6 @@ TimeInputBox.Parent = TimeInputRow
 local TimeInputCorner = Instance.new("UICorner")
 TimeInputCorner.CornerRadius = UDim.new(0, 6)
 TimeInputCorner.Parent = TimeInputBox
-
-local TimeInputStroke = Instance.new("UIStroke")
-TimeInputStroke.Color = Color3.fromRGB(58, 58, 74)
-TimeInputStroke.Thickness = 1
-TimeInputStroke.Parent = TimeInputBox
 
 table.insert(styledInputs, TimeInputBox)
 
@@ -579,7 +570,7 @@ table.insert(styledButtons, { btn = SetTimeBtn, baseColor = Color3.fromRGB(55, 9
 local FPSBtn = makeButton("FPS Cap: Default", 8)
 
 local ScaleRow = Instance.new("Frame")
-ScaleRow.Size = UDim2.new(1, 0, 0, 30)
+ScaleRow.Size = UDim2.new(1, 0, 0, 28)
 ScaleRow.LayoutOrder = 9
 ScaleRow.BackgroundTransparency = 1
 ScaleRow.Parent = Body
@@ -590,7 +581,7 @@ ScaleMinusBtn.Position = UDim2.new(0, 0, 0, 0)
 ScaleMinusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 ScaleMinusBtn.Text = "Scale -"
 ScaleMinusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ScaleMinusBtn.TextSize = 12
+ScaleMinusBtn.TextSize = 11
 ScaleMinusBtn.Font = Enum.Font.GothamBold
 ScaleMinusBtn.Parent = ScaleRow
 
@@ -619,7 +610,7 @@ ScalePlusBtn.Position = UDim2.new(0.78, 2, 0, 0)
 ScalePlusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 ScalePlusBtn.Text = "Scale +"
 ScalePlusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ScalePlusBtn.TextSize = 12
+ScalePlusBtn.TextSize = 11
 ScalePlusBtn.Font = Enum.Font.GothamBold
 ScalePlusBtn.Parent = ScaleRow
 
@@ -629,7 +620,7 @@ ScalePlusCorner.Parent = ScalePlusBtn
 table.insert(styledButtons, { btn = ScalePlusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
 
 local SizeRow = Instance.new("Frame")
-SizeRow.Size = UDim2.new(1, 0, 0, 30)
+SizeRow.Size = UDim2.new(1, 0, 0, 28)
 SizeRow.LayoutOrder = 10
 SizeRow.BackgroundTransparency = 1
 SizeRow.Parent = Body
@@ -676,7 +667,7 @@ ApplySizeBtn.Position = UDim2.new(0.72, 2, 0, 0)
 ApplySizeBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
 ApplySizeBtn.Text = "Set Size"
 ApplySizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ApplySizeBtn.TextSize = 12
+ApplySizeBtn.TextSize = 11
 ApplySizeBtn.Font = Enum.Font.GothamBold
 ApplySizeBtn.Parent = SizeRow
 
@@ -686,7 +677,7 @@ ApplySizeCorner.Parent = ApplySizeBtn
 table.insert(styledButtons, { btn = ApplySizeBtn, baseColor = Color3.fromRGB(55, 95, 175) })
 
 local PosRow = Instance.new("Frame")
-PosRow.Size = UDim2.new(1, 0, 0, 30)
+PosRow.Size = UDim2.new(1, 0, 0, 28)
 PosRow.LayoutOrder = 11
 PosRow.BackgroundTransparency = 1
 PosRow.Parent = Body
@@ -733,7 +724,7 @@ ApplyPosBtn.Position = UDim2.new(0.72, 2, 0, 0)
 ApplyPosBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
 ApplyPosBtn.Text = "Set Pos"
 ApplyPosBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ApplyPosBtn.TextSize = 12
+ApplyPosBtn.TextSize = 11
 ApplyPosBtn.Font = Enum.Font.GothamBold
 ApplyPosBtn.Parent = PosRow
 
@@ -743,7 +734,7 @@ ApplyPosCorner.Parent = ApplyPosBtn
 table.insert(styledButtons, { btn = ApplyPosBtn, baseColor = Color3.fromRGB(55, 95, 175) })
 
 local CornerRow = Instance.new("Frame")
-CornerRow.Size = UDim2.new(1, 0, 0, 28)
+CornerRow.Size = UDim2.new(1, 0, 0, 26)
 CornerRow.LayoutOrder = 12
 CornerRow.BackgroundTransparency = 1
 CornerRow.Parent = Body
@@ -777,7 +768,7 @@ local BotLeftBtn = makeCornerBtn("Bot-L")
 local BotRightBtn = makeCornerBtn("Bot-R")
 
 local TransRow = Instance.new("Frame")
-TransRow.Size = UDim2.new(1, 0, 0, 30)
+TransRow.Size = UDim2.new(1, 0, 0, 28)
 TransRow.LayoutOrder = 13
 TransRow.BackgroundTransparency = 1
 TransRow.Parent = Body
@@ -788,7 +779,7 @@ TransMinusBtn.Position = UDim2.new(0, 0, 0, 0)
 TransMinusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 TransMinusBtn.Text = "Opak +"
 TransMinusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-TransMinusBtn.TextSize = 12
+TransMinusBtn.TextSize = 11
 TransMinusBtn.Font = Enum.Font.GothamBold
 TransMinusBtn.Parent = TransRow
 
@@ -817,7 +808,7 @@ TransPlusBtn.Position = UDim2.new(0.76, 2, 0, 0)
 TransPlusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 TransPlusBtn.Text = "Transp +"
 TransPlusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-TransPlusBtn.TextSize = 12
+TransPlusBtn.TextSize = 11
 TransPlusBtn.Font = Enum.Font.GothamBold
 TransPlusBtn.Parent = TransRow
 
@@ -842,7 +833,7 @@ end
 local function applyUIStyle()
 	State.UIScale = math.clamp(State.UIScale, 0.70, 1.30)
 	State.UIWidth = math.clamp(State.UIWidth, 260, 420)
-	State.UIHeight = math.clamp(State.UIHeight, 340, 620)
+	State.UIHeight = math.clamp(State.UIHeight, 340, 640)
 	State.UITransparency = math.clamp(State.UITransparency, 0, 0.70)
 
 	MainUIScale.Scale = State.UIScale
@@ -1150,7 +1141,7 @@ end)
 ResetUIBtn.MouseButton1Click:Connect(function()
 	State.UIScale = 1.0
 	State.UIWidth = 320
-	State.UIHeight = 520
+	State.UIHeight = 545
 	State.UITransparency = 0.0
 	State.UIPosX = 24
 	State.UIPosY = 24
