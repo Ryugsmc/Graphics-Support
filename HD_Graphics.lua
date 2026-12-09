@@ -49,9 +49,10 @@ local function getOrCreate(parent, className, name)
 	local obj = parent:FindFirstChild(name)
 	if not obj or not obj:IsA(className) then
 		if obj then obj:Destroy() end
-		obj = Instance.new(className)
-		obj.Name = name
-		obj.Parent = parent
+		local created = Instance.new(className)
+		created.Name = name
+		created.Parent = parent
+		obj = created
 	end
 	return obj
 end
@@ -230,7 +231,14 @@ local State = {
 	FPSEnabled = false,
 	FPSCap = 120,
 	ClockTime = 14.5,
-	CustomClockTime = nil
+	CustomClockTime = nil,
+
+	UIScale = 1.0,
+	UIWidth = 320,
+	UIHeight = 560,
+	UITransparency = 0.0,
+	UIPosX = 24,
+	UIPosY = 24
 }
 
 local function setFPS(cap)
@@ -349,7 +357,6 @@ local function updateGrassBlades()
 	if char then table.insert(ignoreList, char) end
 	rayParams.FilterDescendantsInstances = ignoreList
 
-	local spawned = 0
 	for i = 1, MAX_GRASS_CLUSTERS do
 		local angle = (i / MAX_GRASS_CLUSTERS) * math.pi * 2 + (i * 0.45)
 		local radius = 5 + ((i * 7) % 24)
@@ -372,7 +379,6 @@ local function updateGrassBlades()
 			blade.CFrame = CFrame.new(result.Position + Vector3.new(0, blade.Size.Y * 0.42, 0))
 				* CFrame.Angles(math.rad((i % 3 - 1) * 8), angle, math.rad(((i + 1) % 3 - 1) * 8))
 			blade.Parent = GrassFolder
-			spawned += 1
 		end
 	end
 end
@@ -620,13 +626,17 @@ ScreenGui.Parent = PlayerGui
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.fromOffset(330, 505)
-MainFrame.Position = UDim2.new(0.5, -165, 0.5, -252)
+MainFrame.Size = UDim2.fromOffset(State.UIWidth, State.UIHeight)
+MainFrame.Position = UDim2.fromOffset(State.UIPosX, State.UIPosY)
 MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
 MainFrame.Draggable = true
 MainFrame.Parent = ScreenGui
+
+local MainUIScale = Instance.new("UIScale")
+MainUIScale.Scale = State.UIScale
+MainUIScale.Parent = MainFrame
 
 local MainCorner = Instance.new("UICorner")
 MainCorner.CornerRadius = UDim.new(0, 10)
@@ -684,7 +694,7 @@ CloseBtn.Parent = TopBar
 
 local CloseCorner = Instance.new("UICorner")
 CloseCorner.CornerRadius = UDim.new(0, 6)
-CloseBtn.Parent = CloseBtn
+CloseCorner.Parent = CloseBtn
 
 local MiniToggle = Instance.new("TextButton")
 MiniToggle.Size = UDim2.fromOffset(115, 32)
@@ -699,6 +709,10 @@ MiniToggle.Active = true
 MiniToggle.Draggable = true
 MiniToggle.Parent = ScreenGui
 
+local MiniUIScale = Instance.new("UIScale")
+MiniUIScale.Scale = State.UIScale
+MiniUIScale.Parent = MiniToggle
+
 local MiniCorner = Instance.new("UICorner")
 MiniCorner.CornerRadius = UDim.new(0, 8)
 MiniCorner.Parent = MiniToggle
@@ -708,20 +722,27 @@ MiniStroke.Color = Color3.fromRGB(120, 220, 255)
 MiniStroke.Thickness = 1.2
 MiniStroke.Parent = MiniToggle
 
-local Body = Instance.new("Frame")
+local Body = Instance.new("ScrollingFrame")
 Body.Size = UDim2.new(1, -24, 1, -50)
 Body.Position = UDim2.fromOffset(12, 44)
 Body.BackgroundTransparency = 1
+Body.BorderSizePixel = 0
+Body.ScrollBarThickness = 4
+Body.CanvasSize = UDim2.new(0, 0, 0, 0)
+Body.AutomaticCanvasSize = Enum.AutomaticSize.Y
 Body.Parent = MainFrame
 
 local Layout = Instance.new("UIListLayout")
-Layout.Padding = UDim.new(0, 8)
+Layout.Padding = UDim.new(0, 7)
 Layout.SortOrder = Enum.SortOrder.LayoutOrder
 Layout.Parent = Body
 
+local styledButtons = {}
+local styledInputs = {}
+
 local function makeButton(text, order, bgColor)
 	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, 0, 0, 34)
+	btn.Size = UDim2.new(1, 0, 0, 32)
 	btn.LayoutOrder = order
 	btn.BackgroundColor3 = bgColor or Color3.fromRGB(34, 34, 44)
 	btn.Text = text
@@ -733,13 +754,15 @@ local function makeButton(text, order, bgColor)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, 7)
 	c.Parent = btn
+
+	table.insert(styledButtons, { btn = btn, baseColor = bgColor or Color3.fromRGB(34, 34, 44) })
 	return btn
 end
 
 local ToggleHDBtn = makeButton("HD Graphics: OFF", 1, Color3.fromRGB(45, 110, 220))
 
 local PresetRow = Instance.new("Frame")
-PresetRow.Size = UDim2.new(1, 0, 0, 32)
+PresetRow.Size = UDim2.new(1, 0, 0, 30)
 PresetRow.LayoutOrder = 2
 PresetRow.BackgroundTransparency = 1
 PresetRow.Parent = Body
@@ -764,7 +787,7 @@ local DofBtn = makeButton("Depth Of Field: OFF", 7)
 local TimeBtn = makeButton("Time of Day: " .. formatClock(State.ClockTime), 8)
 
 local TimeInputRow = Instance.new("Frame")
-TimeInputRow.Size = UDim2.new(1, 0, 0, 32)
+TimeInputRow.Size = UDim2.new(1, 0, 0, 30)
 TimeInputRow.LayoutOrder = 9
 TimeInputRow.BackgroundTransparency = 1
 TimeInputRow.Parent = Body
@@ -791,6 +814,8 @@ TimeInputStroke.Color = Color3.fromRGB(58, 58, 74)
 TimeInputStroke.Thickness = 1
 TimeInputStroke.Parent = TimeInputBox
 
+table.insert(styledInputs, TimeInputBox)
+
 local SetTimeBtn = Instance.new("TextButton")
 SetTimeBtn.Size = UDim2.new(0.3, -2, 1, 0)
 SetTimeBtn.Position = UDim2.new(0.7, 2, 0, 0)
@@ -805,7 +830,302 @@ local SetTimeCorner = Instance.new("UICorner")
 SetTimeCorner.CornerRadius = UDim.new(0, 6)
 SetTimeCorner.Parent = SetTimeBtn
 
+table.insert(styledButtons, { btn = SetTimeBtn, baseColor = Color3.fromRGB(55, 95, 175) })
+
 local FPSBtn = makeButton("FPS Cap: Default", 10)
+
+local ScaleRow = Instance.new("Frame")
+ScaleRow.Size = UDim2.new(1, 0, 0, 30)
+ScaleRow.LayoutOrder = 11
+ScaleRow.BackgroundTransparency = 1
+ScaleRow.Parent = Body
+
+local ScaleMinusBtn = Instance.new("TextButton")
+ScaleMinusBtn.Size = UDim2.new(0.22, -2, 1, 0)
+ScaleMinusBtn.Position = UDim2.new(0, 0, 0, 0)
+ScaleMinusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+ScaleMinusBtn.Text = "Scale -"
+ScaleMinusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ScaleMinusBtn.TextSize = 12
+ScaleMinusBtn.Font = Enum.Font.GothamBold
+ScaleMinusBtn.Parent = ScaleRow
+
+local ScaleMinusCorner = Instance.new("UICorner")
+ScaleMinusCorner.CornerRadius = UDim.new(0, 6)
+ScaleMinusCorner.Parent = ScaleMinusBtn
+table.insert(styledButtons, { btn = ScaleMinusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
+
+local ScaleLabel = Instance.new("TextLabel")
+ScaleLabel.Size = UDim2.new(0.56, -4, 1, 0)
+ScaleLabel.Position = UDim2.new(0.22, 2, 0, 0)
+ScaleLabel.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
+ScaleLabel.Text = "Scale: 100%"
+ScaleLabel.TextColor3 = Color3.fromRGB(215, 222, 240)
+ScaleLabel.TextSize = 12
+ScaleLabel.Font = Enum.Font.GothamSemibold
+ScaleLabel.Parent = ScaleRow
+
+local ScaleLabelCorner = Instance.new("UICorner")
+ScaleLabelCorner.CornerRadius = UDim.new(0, 6)
+ScaleLabelCorner.Parent = ScaleLabel
+
+local ScalePlusBtn = Instance.new("TextButton")
+ScalePlusBtn.Size = UDim2.new(0.22, -2, 1, 0)
+ScalePlusBtn.Position = UDim2.new(0.78, 2, 0, 0)
+ScalePlusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+ScalePlusBtn.Text = "Scale +"
+ScalePlusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ScalePlusBtn.TextSize = 12
+ScalePlusBtn.Font = Enum.Font.GothamBold
+ScalePlusBtn.Parent = ScaleRow
+
+local ScalePlusCorner = Instance.new("UICorner")
+ScalePlusCorner.CornerRadius = UDim.new(0, 6)
+ScalePlusCorner.Parent = ScalePlusBtn
+table.insert(styledButtons, { btn = ScalePlusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
+
+local SizeRow = Instance.new("Frame")
+SizeRow.Size = UDim2.new(1, 0, 0, 30)
+SizeRow.LayoutOrder = 12
+SizeRow.BackgroundTransparency = 1
+SizeRow.Parent = Body
+
+local WidthBox = Instance.new("TextBox")
+WidthBox.Size = UDim2.new(0.36, -3, 1, 0)
+WidthBox.Position = UDim2.new(0, 0, 0, 0)
+WidthBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+WidthBox.PlaceholderText = "Lebar"
+WidthBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
+WidthBox.Text = tostring(State.UIWidth)
+WidthBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+WidthBox.TextSize = 12
+WidthBox.Font = Enum.Font.Gotham
+WidthBox.ClearTextOnFocus = false
+WidthBox.Parent = SizeRow
+
+local WidthCorner = Instance.new("UICorner")
+WidthCorner.CornerRadius = UDim.new(0, 6)
+WidthCorner.Parent = WidthBox
+table.insert(styledInputs, WidthBox)
+
+local HeightBox = Instance.new("TextBox")
+HeightBox.Size = UDim2.new(0.36, -3, 1, 0)
+HeightBox.Position = UDim2.new(0.36, 1, 0, 0)
+HeightBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+HeightBox.PlaceholderText = "Tinggi"
+HeightBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
+HeightBox.Text = tostring(State.UIHeight)
+HeightBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+HeightBox.TextSize = 12
+HeightBox.Font = Enum.Font.Gotham
+HeightBox.ClearTextOnFocus = false
+HeightBox.Parent = SizeRow
+
+local HeightCorner = Instance.new("UICorner")
+HeightCorner.CornerRadius = UDim.new(0, 6)
+HeightCorner.Parent = HeightBox
+table.insert(styledInputs, HeightBox)
+
+local ApplySizeBtn = Instance.new("TextButton")
+ApplySizeBtn.Size = UDim2.new(0.28, -2, 1, 0)
+ApplySizeBtn.Position = UDim2.new(0.72, 2, 0, 0)
+ApplySizeBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
+ApplySizeBtn.Text = "Set Size"
+ApplySizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ApplySizeBtn.TextSize = 12
+ApplySizeBtn.Font = Enum.Font.GothamBold
+ApplySizeBtn.Parent = SizeRow
+
+local ApplySizeCorner = Instance.new("UICorner")
+ApplySizeCorner.CornerRadius = UDim.new(0, 6)
+ApplySizeCorner.Parent = ApplySizeBtn
+table.insert(styledButtons, { btn = ApplySizeBtn, baseColor = Color3.fromRGB(55, 95, 175) })
+
+local PosRow = Instance.new("Frame")
+PosRow.Size = UDim2.new(1, 0, 0, 30)
+PosRow.LayoutOrder = 13
+PosRow.BackgroundTransparency = 1
+PosRow.Parent = Body
+
+local PosXBox = Instance.new("TextBox")
+PosXBox.Size = UDim2.new(0.36, -3, 1, 0)
+PosXBox.Position = UDim2.new(0, 0, 0, 0)
+PosXBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+PosXBox.PlaceholderText = "Pos X"
+PosXBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
+PosXBox.Text = tostring(State.UIPosX)
+PosXBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+PosXBox.TextSize = 12
+PosXBox.Font = Enum.Font.Gotham
+PosXBox.ClearTextOnFocus = false
+PosXBox.Parent = PosRow
+
+local PosXCorner = Instance.new("UICorner")
+PosXCorner.CornerRadius = UDim.new(0, 6)
+PosXCorner.Parent = PosXBox
+table.insert(styledInputs, PosXBox)
+
+local PosYBox = Instance.new("TextBox")
+PosYBox.Size = UDim2.new(0.36, -3, 1, 0)
+PosYBox.Position = UDim2.new(0.36, 1, 0, 0)
+PosYBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+PosYBox.PlaceholderText = "Pos Y"
+PosYBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
+PosYBox.Text = tostring(State.UIPosY)
+PosYBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+PosYBox.TextSize = 12
+PosYBox.Font = Enum.Font.Gotham
+PosYBox.ClearTextOnFocus = false
+PosYBox.Parent = PosRow
+
+local PosYCorner = Instance.new("UICorner")
+PosYCorner.CornerRadius = UDim.new(0, 6)
+PosYCorner.Parent = PosYBox
+table.insert(styledInputs, PosYBox)
+
+local ApplyPosBtn = Instance.new("TextButton")
+ApplyPosBtn.Size = UDim2.new(0.28, -2, 1, 0)
+ApplyPosBtn.Position = UDim2.new(0.72, 2, 0, 0)
+ApplyPosBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
+ApplyPosBtn.Text = "Set Pos"
+ApplyPosBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ApplyPosBtn.TextSize = 12
+ApplyPosBtn.Font = Enum.Font.GothamBold
+ApplyPosBtn.Parent = PosRow
+
+local ApplyPosCorner = Instance.new("UICorner")
+ApplyPosCorner.CornerRadius = UDim.new(0, 6)
+ApplyPosCorner.Parent = ApplyPosBtn
+table.insert(styledButtons, { btn = ApplyPosBtn, baseColor = Color3.fromRGB(55, 95, 175) })
+
+local CornerRow = Instance.new("Frame")
+CornerRow.Size = UDim2.new(1, 0, 0, 28)
+CornerRow.LayoutOrder = 14
+CornerRow.BackgroundTransparency = 1
+CornerRow.Parent = Body
+
+local CornerLayout = Instance.new("UIListLayout")
+CornerLayout.FillDirection = Enum.FillDirection.Horizontal
+CornerLayout.Padding = UDim.new(0, 4)
+CornerLayout.Parent = CornerRow
+
+local function makeCornerBtn(label)
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1 / 5, -4, 1, 0)
+	b.BackgroundColor3 = Color3.fromRGB(38, 38, 50)
+	b.Text = label
+	b.TextColor3 = Color3.fromRGB(220, 224, 238)
+	b.TextSize = 10
+	b.Font = Enum.Font.GothamBold
+	b.Parent = CornerRow
+
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, 6)
+	c.Parent = b
+	table.insert(styledButtons, { btn = b, baseColor = Color3.fromRGB(38, 38, 50) })
+	return b
+end
+
+local TopLeftBtn = makeCornerBtn("Top-L")
+local TopRightBtn = makeCornerBtn("Top-R")
+local CenterPosBtn = makeCornerBtn("Center")
+local BotLeftBtn = makeCornerBtn("Bot-L")
+local BotRightBtn = makeCornerBtn("Bot-R")
+
+local TransRow = Instance.new("Frame")
+TransRow.Size = UDim2.new(1, 0, 0, 30)
+TransRow.LayoutOrder = 15
+TransRow.BackgroundTransparency = 1
+TransRow.Parent = Body
+
+local TransMinusBtn = Instance.new("TextButton")
+TransMinusBtn.Size = UDim2.new(0.24, -2, 1, 0)
+TransMinusBtn.Position = UDim2.new(0, 0, 0, 0)
+TransMinusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+TransMinusBtn.Text = "Opak +"
+TransMinusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TransMinusBtn.TextSize = 12
+TransMinusBtn.Font = Enum.Font.GothamBold
+TransMinusBtn.Parent = TransRow
+
+local TransMinusCorner = Instance.new("UICorner")
+TransMinusCorner.CornerRadius = UDim.new(0, 6)
+TransMinusCorner.Parent = TransMinusBtn
+table.insert(styledButtons, { btn = TransMinusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
+
+local TransLabel = Instance.new("TextLabel")
+TransLabel.Size = UDim2.new(0.52, -4, 1, 0)
+TransLabel.Position = UDim2.new(0.24, 2, 0, 0)
+TransLabel.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
+TransLabel.Text = "Transparan: 0%"
+TransLabel.TextColor3 = Color3.fromRGB(215, 222, 240)
+TransLabel.TextSize = 12
+TransLabel.Font = Enum.Font.GothamSemibold
+TransLabel.Parent = TransRow
+
+local TransLabelCorner = Instance.new("UICorner")
+TransLabelCorner.CornerRadius = UDim.new(0, 6)
+TransLabelCorner.Parent = TransLabel
+
+local TransPlusBtn = Instance.new("TextButton")
+TransPlusBtn.Size = UDim2.new(0.24, -2, 1, 0)
+TransPlusBtn.Position = UDim2.new(0.76, 2, 0, 0)
+TransPlusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+TransPlusBtn.Text = "Transp +"
+TransPlusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+TransPlusBtn.TextSize = 12
+TransPlusBtn.Font = Enum.Font.GothamBold
+TransPlusBtn.Parent = TransRow
+
+local TransPlusCorner = Instance.new("UICorner")
+TransPlusCorner.CornerRadius = UDim.new(0, 6)
+TransPlusCorner.Parent = TransPlusBtn
+table.insert(styledButtons, { btn = TransPlusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
+
+local ResetUIBtn = makeButton("Reset UI Default", 16, Color3.fromRGB(68, 52, 92))
+
+local function clampPositionToScreen()
+	local cam = Workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local scaledW = math.floor(State.UIWidth * State.UIScale)
+	local scaledH = math.floor(State.UIHeight * State.UIScale)
+	local maxX = math.max(0, math.floor(vp.X - scaledW))
+	local maxY = math.max(0, math.floor(vp.Y - scaledH))
+	State.UIPosX = math.clamp(State.UIPosX, 0, maxX)
+	State.UIPosY = math.clamp(State.UIPosY, 0, maxY)
+end
+
+local function applyUIStyle()
+	State.UIScale = math.clamp(State.UIScale, 0.70, 1.30)
+	State.UIWidth = math.clamp(State.UIWidth, 260, 420)
+	State.UIHeight = math.clamp(State.UIHeight, 340, 620)
+	State.UITransparency = math.clamp(State.UITransparency, 0, 0.70)
+
+	MainUIScale.Scale = State.UIScale
+	MiniUIScale.Scale = State.UIScale
+
+	clampPositionToScreen()
+
+	MainFrame.Size = UDim2.fromOffset(State.UIWidth, State.UIHeight)
+	MainFrame.Position = UDim2.fromOffset(State.UIPosX, State.UIPosY)
+
+	local t = State.UITransparency
+	MainFrame.BackgroundTransparency = t
+	TopBar.BackgroundTransparency = math.clamp(t * 0.85, 0, 0.65)
+	ScaleLabel.BackgroundTransparency = math.clamp(t * 0.85, 0, 0.65)
+	TransLabel.BackgroundTransparency = math.clamp(t * 0.85, 0, 0.65)
+
+	for _, inp in ipairs(styledInputs) do
+		inp.BackgroundTransparency = math.clamp(t * 0.8, 0, 0.65)
+	end
+
+	ScaleLabel.Text = "Scale: " .. tostring(math.floor(State.UIScale * 100 + 0.5)) .. "%"
+	TransLabel.Text = "Transparan: " .. tostring(math.floor(State.UITransparency * 100 + 0.5)) .. "%"
+	WidthBox.Text = tostring(State.UIWidth)
+	HeightBox.Text = tostring(State.UIHeight)
+	PosXBox.Text = tostring(State.UIPosX)
+	PosYBox.Text = tostring(State.UIPosY)
+end
 
 local function syncUI()
 	local periodLabel = getTimePeriodName(State.ClockTime)
@@ -833,6 +1153,11 @@ local function syncUI()
 	SunRaysBtn.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF")
 	DofBtn.Text = "Depth Of Field: " .. (State.DofEnabled and "ON" or "OFF")
 	TimeBtn.Text = "Time of Day: " .. formatClock(State.ClockTime) .. " (" .. periodLabel .. ")"
+
+	local btnT = math.clamp(State.UITransparency * 0.75, 0, 0.60)
+	for _, entry in ipairs(styledButtons) do
+		entry.btn.BackgroundTransparency = btnT
+	end
 end
 
 local function refreshActiveGraphics()
@@ -872,6 +1197,32 @@ local function applyManualClock()
 	end
 end
 
+local function applyManualSize()
+	local w = tonumber(WidthBox.Text)
+	local h = tonumber(HeightBox.Text)
+	if w then
+		State.UIWidth = math.floor(w)
+	end
+	if h then
+		State.UIHeight = math.floor(h)
+	end
+	applyUIStyle()
+	syncUI()
+end
+
+local function applyManualPos()
+	local x = tonumber(PosXBox.Text)
+	local y = tonumber(PosYBox.Text)
+	if x then
+		State.UIPosX = math.floor(x)
+	end
+	if y then
+		State.UIPosY = math.floor(y)
+	end
+	applyUIStyle()
+	syncUI()
+end
+
 for _, item in ipairs(modeList) do
 	local pb = Instance.new("TextButton")
 	pb.Size = UDim2.new(1 / #modeList, -4, 1, 0)
@@ -886,6 +1237,7 @@ for _, item in ipairs(modeList) do
 	pc.CornerRadius = UDim.new(0, 6)
 	pc.Parent = pb
 	modeButtons[item.key] = pb
+	table.insert(styledButtons, { btn = pb, baseColor = Color3.fromRGB(36, 36, 48) })
 
 	pb.MouseButton1Click:Connect(function()
 		applyMode(item.key, true)
@@ -893,8 +1245,8 @@ for _, item in ipairs(modeList) do
 end
 
 local FPSLabel = Instance.new("TextLabel")
-FPSLabel.Size = UDim2.new(1, 0, 0, 20)
-FPSLabel.LayoutOrder = 11
+FPSLabel.Size = UDim2.new(1, 0, 0, 18)
+FPSLabel.LayoutOrder = 17
 FPSLabel.BackgroundTransparency = 1
 FPSLabel.Text = "FPS: --"
 FPSLabel.TextColor3 = Color3.fromRGB(165, 170, 190)
@@ -962,6 +1314,117 @@ TimeInputBox.FocusLost:Connect(function(enterPressed)
 	end
 end)
 
+ScaleMinusBtn.MouseButton1Click:Connect(function()
+	State.UIScale = State.UIScale - 0.05
+	applyUIStyle()
+	syncUI()
+end)
+
+ScalePlusBtn.MouseButton1Click:Connect(function()
+	State.UIScale = State.UIScale + 0.05
+	applyUIStyle()
+	syncUI()
+end)
+
+ApplySizeBtn.MouseButton1Click:Connect(applyManualSize)
+WidthBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then applyManualSize() end
+end)
+HeightBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then applyManualSize() end
+end)
+
+ApplyPosBtn.MouseButton1Click:Connect(applyManualPos)
+PosXBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then applyManualPos() end
+end)
+PosYBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then applyManualPos() end
+end)
+
+TopLeftBtn.MouseButton1Click:Connect(function()
+	State.UIPosX = 16
+	State.UIPosY = 16
+	applyUIStyle()
+	syncUI()
+end)
+
+TopRightBtn.MouseButton1Click:Connect(function()
+	local cam = Workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local scaledW = math.floor(State.UIWidth * State.UIScale)
+	State.UIPosX = math.max(0, math.floor(vp.X - scaledW - 16))
+	State.UIPosY = 16
+	applyUIStyle()
+	syncUI()
+end)
+
+CenterPosBtn.MouseButton1Click:Connect(function()
+	local cam = Workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local scaledW = math.floor(State.UIWidth * State.UIScale)
+	local scaledH = math.floor(State.UIHeight * State.UIScale)
+	State.UIPosX = math.max(0, math.floor((vp.X - scaledW) / 2))
+	State.UIPosY = math.max(0, math.floor((vp.Y - scaledH) / 2))
+	applyUIStyle()
+	syncUI()
+end)
+
+BotLeftBtn.MouseButton1Click:Connect(function()
+	local cam = Workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local scaledH = math.floor(State.UIHeight * State.UIScale)
+	State.UIPosX = 16
+	State.UIPosY = math.max(0, math.floor(vp.Y - scaledH - 16))
+	applyUIStyle()
+	syncUI()
+end)
+
+BotRightBtn.MouseButton1Click:Connect(function()
+	local cam = Workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local scaledW = math.floor(State.UIWidth * State.UIScale)
+	local scaledH = math.floor(State.UIHeight * State.UIScale)
+	State.UIPosX = math.max(0, math.floor(vp.X - scaledW - 16))
+	State.UIPosY = math.max(0, math.floor(vp.Y - scaledH - 16))
+	applyUIStyle()
+	syncUI()
+end)
+
+MainFrame:GetPropertyChangedSignal("Position"):Connect(function()
+	local curX = math.floor(MainFrame.Position.X.Offset)
+	local curY = math.floor(MainFrame.Position.Y.Offset)
+	if curX ~= State.UIPosX or curY ~= State.UIPosY then
+		State.UIPosX = curX
+		State.UIPosY = curY
+		PosXBox.Text = tostring(curX)
+		PosYBox.Text = tostring(curY)
+	end
+end)
+
+TransMinusBtn.MouseButton1Click:Connect(function()
+	State.UITransparency = State.UITransparency - 0.10
+	applyUIStyle()
+	syncUI()
+end)
+
+TransPlusBtn.MouseButton1Click:Connect(function()
+	State.UITransparency = State.UITransparency + 0.10
+	applyUIStyle()
+	syncUI()
+end)
+
+ResetUIBtn.MouseButton1Click:Connect(function()
+	State.UIScale = 1.0
+	State.UIWidth = 320
+	State.UIHeight = 560
+	State.UITransparency = 0.0
+	State.UIPosX = 24
+	State.UIPosY = 24
+	applyUIStyle()
+	syncUI()
+end)
+
 local fpsCaps = { 60, 120, 240, 0 }
 local fpsIdx = 2
 FPSBtn.MouseButton1Click:Connect(function()
@@ -988,6 +1451,7 @@ CloseBtn.MouseButton1Click:Connect(function()
 	ScreenGui:Destroy()
 end)
 
+applyUIStyle()
 syncUI()
 
 local frames = 0
