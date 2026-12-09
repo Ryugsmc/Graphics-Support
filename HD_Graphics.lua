@@ -12,8 +12,12 @@ if PlayerGui:FindFirstChild(GUI_NAME) then
 end
 
 local TEXTURE_TAG = "SY_DETAIL_TEXTURE"
+local GRASS_TAG = "SY_GRASS_BLADE"
 local MAX_TEXTURE_PARTS = 350
+local MAX_GRASS_CLUSTERS = 45
 local FAR_CULL_DISTANCE = 220
+
+local Terrain = Workspace:FindFirstChildOfClass("Terrain")
 
 local OriginalLighting = {
 	Technology = Lighting.Technology,
@@ -31,7 +35,15 @@ local OriginalLighting = {
 	ClockTime = Lighting.ClockTime
 }
 
+local OriginalTerrainDecoration = nil
+if Terrain then
+	pcall(function()
+		OriginalTerrainDecoration = Terrain.Decoration
+	end)
+end
+
 local HiddenFarParts = {}
+local GrassFolder = nil
 
 local function getOrCreate(parent, className, name)
 	local obj = parent:FindFirstChild(name)
@@ -52,93 +64,93 @@ local DepthOfField = getOrCreate(Lighting, "DepthOfFieldEffect", "SY_DepthOfFiel
 
 local FairHDByPeriod = {
 	Dawn = {
-		Brightness = 2.35,
+		Brightness = 2.40,
 		Exposure = 0.02,
 		Shadows = true,
-		ShadowSoftness = 0.22,
+		ShadowSoftness = 0.20,
 		EnvDiffuse = 1.0,
 		EnvSpecular = 1.0,
 		GeographicLatitude = 24,
-		Ambient = Color3.fromRGB(48, 48, 56),
-		OutdoorAmbient = Color3.fromRGB(82, 82, 94),
-		ColorShift_Top = Color3.fromRGB(255, 224, 198),
-		ColorShift_Bottom = Color3.fromRGB(46, 46, 54),
+		Ambient = Color3.fromRGB(46, 48, 56),
+		OutdoorAmbient = Color3.fromRGB(80, 84, 98),
+		ColorShift_Top = Color3.fromRGB(255, 230, 206),
+		ColorShift_Bottom = Color3.fromRGB(44, 46, 54),
 
-		AtmoDensity = 0.12,
-		AtmoOffset = 0.10,
-		AtmoGlare = 0.14,
-		AtmoHaze = 0.45,
-		AtmoColor = Color3.fromRGB(218, 204, 198),
-		AtmoDecay = Color3.fromRGB(106, 108, 132),
-
-		BloomIntensity = 0.26,
-		BloomSize = 20,
-		BloomThreshold = 1.18,
-		Contrast = 0.18,
-		Saturation = 0.09,
-		TintColor = Color3.fromRGB(255, 244, 234),
-		SunRaysIntensity = 0.06,
-		SunRaysSpread = 0.68,
-		DofEnabled = false
-	},
-	Day = {
-		Brightness = 2.35,
-		Exposure = -0.01,
-		Shadows = true,
-		ShadowSoftness = 0.18,
-		EnvDiffuse = 1.0,
-		EnvSpecular = 1.0,
-		GeographicLatitude = 26,
-		Ambient = Color3.fromRGB(48, 52, 60),
-		OutdoorAmbient = Color3.fromRGB(78, 86, 98),
-		ColorShift_Top = Color3.fromRGB(255, 250, 242),
-		ColorShift_Bottom = Color3.fromRGB(48, 52, 60),
-
-		AtmoDensity = 0.10,
+		AtmoDensity = 0.09,
 		AtmoOffset = 0.08,
-		AtmoGlare = 0.08,
-		AtmoHaze = 0.32,
-		AtmoColor = Color3.fromRGB(194, 214, 236),
-		AtmoDecay = Color3.fromRGB(98, 122, 152),
+		AtmoGlare = 0.10,
+		AtmoHaze = 0.30,
+		AtmoColor = Color3.fromRGB(210, 214, 224),
+		AtmoDecay = Color3.fromRGB(102, 112, 138),
 
 		BloomIntensity = 0.22,
 		BloomSize = 18,
-		BloomThreshold = 1.25,
+		BloomThreshold = 1.20,
 		Contrast = 0.20,
-		Saturation = 0.09,
-		TintColor = Color3.fromRGB(255, 252, 248),
+		Saturation = 0.10,
+		TintColor = Color3.fromRGB(255, 246, 238),
 		SunRaysIntensity = 0.05,
-		SunRaysSpread = 0.62,
+		SunRaysSpread = 0.65,
+		DofEnabled = false
+	},
+	Day = {
+		Brightness = 2.55,
+		Exposure = 0.0,
+		Shadows = true,
+		ShadowSoftness = 0.16,
+		EnvDiffuse = 1.0,
+		EnvSpecular = 1.0,
+		GeographicLatitude = 25,
+		Ambient = Color3.fromRGB(46, 50, 60),
+		OutdoorAmbient = Color3.fromRGB(78, 88, 104),
+		ColorShift_Top = Color3.fromRGB(255, 248, 236),
+		ColorShift_Bottom = Color3.fromRGB(46, 50, 58),
+
+		AtmoDensity = 0.07,
+		AtmoOffset = 0.06,
+		AtmoGlare = 0.06,
+		AtmoHaze = 0.20,
+		AtmoColor = Color3.fromRGB(178, 208, 242),
+		AtmoDecay = Color3.fromRGB(86, 118, 162),
+
+		BloomIntensity = 0.18,
+		BloomSize = 16,
+		BloomThreshold = 1.28,
+		Contrast = 0.22,
+		Saturation = 0.11,
+		TintColor = Color3.fromRGB(255, 250, 244),
+		SunRaysIntensity = 0.04,
+		SunRaysSpread = 0.60,
 		DofEnabled = false
 	},
 	Sunset = {
-		Brightness = 2.45,
+		Brightness = 2.50,
 		Exposure = 0.02,
 		Shadows = true,
-		ShadowSoftness = 0.22,
+		ShadowSoftness = 0.20,
 		EnvDiffuse = 1.0,
 		EnvSpecular = 1.0,
 		GeographicLatitude = 20,
-		Ambient = Color3.fromRGB(54, 46, 44),
-		OutdoorAmbient = Color3.fromRGB(92, 78, 68),
-		ColorShift_Top = Color3.fromRGB(255, 218, 176),
-		ColorShift_Bottom = Color3.fromRGB(52, 44, 42),
+		Ambient = Color3.fromRGB(52, 46, 44),
+		OutdoorAmbient = Color3.fromRGB(88, 76, 68),
+		ColorShift_Top = Color3.fromRGB(255, 222, 184),
+		ColorShift_Bottom = Color3.fromRGB(50, 44, 42),
 
-		AtmoDensity = 0.14,
-		AtmoOffset = 0.12,
-		AtmoGlare = 0.18,
-		AtmoHaze = 0.58,
-		AtmoColor = Color3.fromRGB(234, 198, 166),
-		AtmoDecay = Color3.fromRGB(114, 98, 110),
+		AtmoDensity = 0.11,
+		AtmoOffset = 0.10,
+		AtmoGlare = 0.14,
+		AtmoHaze = 0.42,
+		AtmoColor = Color3.fromRGB(224, 196, 170),
+		AtmoDecay = Color3.fromRGB(108, 98, 114),
 
-		BloomIntensity = 0.28,
-		BloomSize = 22,
-		BloomThreshold = 1.16,
-		Contrast = 0.19,
-		Saturation = 0.10,
-		TintColor = Color3.fromRGB(255, 236, 214),
-		SunRaysIntensity = 0.07,
-		SunRaysSpread = 0.72,
+		BloomIntensity = 0.24,
+		BloomSize = 20,
+		BloomThreshold = 1.18,
+		Contrast = 0.21,
+		Saturation = 0.11,
+		TintColor = Color3.fromRGB(255, 238, 218),
+		SunRaysIntensity = 0.06,
+		SunRaysSpread = 0.70,
 		DofEnabled = false
 	},
 	Night = {
@@ -154,18 +166,18 @@ local FairHDByPeriod = {
 		ColorShift_Top = Color3.fromRGB(165, 190, 232),
 		ColorShift_Bottom = Color3.fromRGB(26, 30, 42),
 
-		AtmoDensity = 0.11,
-		AtmoOffset = 0.08,
-		AtmoGlare = 0.12,
-		AtmoHaze = 0.42,
-		AtmoColor = Color3.fromRGB(92, 114, 152),
-		AtmoDecay = Color3.fromRGB(40, 52, 78),
+		AtmoDensity = 0.09,
+		AtmoOffset = 0.06,
+		AtmoGlare = 0.09,
+		AtmoHaze = 0.30,
+		AtmoColor = Color3.fromRGB(88, 112, 152),
+		AtmoDecay = Color3.fromRGB(38, 50, 76),
 
-		BloomIntensity = 0.34,
-		BloomSize = 22,
-		BloomThreshold = 1.02,
-		Contrast = 0.20,
-		Saturation = 0.09,
+		BloomIntensity = 0.32,
+		BloomSize = 20,
+		BloomThreshold = 1.04,
+		Contrast = 0.21,
+		Saturation = 0.10,
 		TintColor = Color3.fromRGB(234, 242, 255),
 		SunRaysIntensity = 0.03,
 		SunRaysSpread = 0.55,
@@ -174,6 +186,11 @@ local FairHDByPeriod = {
 }
 
 local Modes = {
+	ClearDay = {
+		Label = "ClearDay",
+		ClockTime = 14.5,
+		DofEnabled = false
+	},
 	EqualHD = {
 		Label = "Equal HD",
 		ClockTime = 21.5,
@@ -204,14 +221,15 @@ local TargetMaterials = {
 
 local State = {
 	HDEnabled = false,
-	ActiveMode = "EqualHD",
+	ActiveMode = "ClearDay",
+	GrassEnabled = false,
 	SunRaysEnabled = true,
 	DofEnabled = false,
 	TextureEnabled = false,
 	FarCullEnabled = false,
 	FPSEnabled = false,
 	FPSCap = 120,
-	ClockTime = 21.5,
+	ClockTime = 14.5,
 	CustomClockTime = nil
 }
 
@@ -269,24 +287,94 @@ end
 
 local function buildFairConfig(modeName, clockValue)
 	local period = getTimePeriodName(clockValue)
-	local base = FairHDByPeriod[period] or FairHDByPeriod.Night
+	local base = FairHDByPeriod[period] or FairHDByPeriod.Day
 	local cfg = {}
 	for k, v in pairs(base) do
 		cfg[k] = v
 	end
 
-	if modeName == "CrispHD" then
+	if modeName == "ClearDay" then
+		cfg.AtmoDensity = math.max(0.05, cfg.AtmoDensity - 0.02)
+		cfg.AtmoHaze = math.max(0.15, cfg.AtmoHaze - 0.08)
+		cfg.Contrast = cfg.Contrast + 0.02
+	elseif modeName == "CrispHD" then
 		cfg.Brightness = math.max(1.85, cfg.Brightness - 0.12)
 		cfg.Exposure = cfg.Exposure - 0.02
 		cfg.Contrast = cfg.Contrast + 0.05
-		cfg.AtmoDensity = math.max(0.06, cfg.AtmoDensity - 0.04)
-		cfg.AtmoGlare = math.max(0.05, cfg.AtmoGlare - 0.04)
-		cfg.AtmoHaze = math.max(0.20, cfg.AtmoHaze - 0.15)
-		cfg.BloomIntensity = math.max(0.16, cfg.BloomIntensity - 0.06)
-		cfg.BloomThreshold = math.max(1.08, cfg.BloomThreshold + 0.08)
+		cfg.AtmoDensity = math.max(0.05, cfg.AtmoDensity - 0.03)
+		cfg.AtmoGlare = math.max(0.05, cfg.AtmoGlare - 0.03)
+		cfg.AtmoHaze = math.max(0.15, cfg.AtmoHaze - 0.10)
+		cfg.BloomIntensity = math.max(0.15, cfg.BloomIntensity - 0.05)
+		cfg.BloomThreshold = math.max(1.10, cfg.BloomThreshold + 0.06)
 	end
 
 	return cfg
+end
+
+local function clearGrassBlades()
+	if GrassFolder then
+		pcall(function() GrassFolder:Destroy() end)
+		GrassFolder = nil
+	end
+	if Terrain and OriginalTerrainDecoration ~= nil then
+		pcall(function() Terrain.Decoration = OriginalTerrainDecoration end)
+	end
+end
+
+local function updateGrassBlades()
+	if not State.HDEnabled or not State.GrassEnabled then
+		clearGrassBlades()
+		return
+	end
+
+	if Terrain then
+		pcall(function() Terrain.Decoration = true end)
+	end
+
+	local char = LocalPlayer.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+
+	if not GrassFolder or not GrassFolder.Parent then
+		GrassFolder = Instance.new("Folder")
+		GrassFolder.Name = GRASS_TAG
+		GrassFolder.Parent = Workspace
+	end
+
+	pcall(function() GrassFolder:ClearAllChildren() end)
+
+	local rayParams = RaycastParams.new()
+	rayParams.FilterType = Enum.RaycastFilterType.Exclude
+	local ignoreList = { GrassFolder }
+	if char then table.insert(ignoreList, char) end
+	rayParams.FilterDescendantsInstances = ignoreList
+
+	local spawned = 0
+	for i = 1, MAX_GRASS_CLUSTERS do
+		local angle = (i / MAX_GRASS_CLUSTERS) * math.pi * 2 + (i * 0.45)
+		local radius = 5 + ((i * 7) % 24)
+		local ox = root.Position.X + math.cos(angle) * radius
+		local oz = root.Position.Z + math.sin(angle) * radius
+		local oy = root.Position.Y + 12
+
+		local result = Workspace:Raycast(Vector3.new(ox, oy, oz), Vector3.new(0, -30, 0), rayParams)
+		if result and result.Material ~= Enum.Material.Asphalt and result.Material ~= Enum.Material.Pavement then
+			local blade = Instance.new("Part")
+			blade.Name = GRASS_TAG
+			blade.Size = Vector3.new(0.14, 0.75 + ((i % 4) * 0.18), 0.14)
+			blade.Anchored = true
+			blade.CanCollide = false
+			blade.CanTouch = false
+			blade.CanQuery = false
+			blade.CastShadow = false
+			blade.Material = Enum.Material.Grass
+			blade.Color = Color3.fromRGB(98, 122, 54)
+			blade.CFrame = CFrame.new(result.Position + Vector3.new(0, blade.Size.Y * 0.42, 0))
+				* CFrame.Angles(math.rad((i % 3 - 1) * 8), angle, math.rad(((i + 1) % 3 - 1) * 8))
+			blade.Parent = GrassFolder
+			spawned += 1
+		end
+	end
 end
 
 local function restoreFarParts()
@@ -493,6 +581,7 @@ local function applyGraphicsConfig(cfg)
 
 	syncTextureState()
 	updateFarCull()
+	updateGrassBlades()
 end
 
 local function disableHD()
@@ -520,6 +609,7 @@ local function disableHD()
 	DepthOfField.Enabled = false
 	clearDetailTextures()
 	restoreFarParts()
+	clearGrassBlades()
 end
 
 local ScreenGui = Instance.new("ScreenGui")
@@ -530,8 +620,8 @@ ScreenGui.Parent = PlayerGui
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.fromOffset(330, 465)
-MainFrame.Position = UDim2.new(0.5, -165, 0.5, -232)
+MainFrame.Size = UDim2.fromOffset(330, 505)
+MainFrame.Position = UDim2.new(0.5, -165, 0.5, -252)
 MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
@@ -656,24 +746,26 @@ PresetRow.Parent = Body
 
 local PresetLayout = Instance.new("UIListLayout")
 PresetLayout.FillDirection = Enum.FillDirection.Horizontal
-PresetLayout.Padding = UDim.new(0, 6)
+PresetLayout.Padding = UDim.new(0, 5)
 PresetLayout.Parent = PresetRow
 
 local modeList = {
+	{ key = "ClearDay", label = "ClearDay" },
 	{ key = "EqualHD", label = "Equal HD" },
 	{ key = "CrispHD", label = "Crisp HD" }
 }
 local modeButtons = {}
 
-local FarCullBtn = makeButton("Far Cull: OFF", 3)
-local TextureBtn = makeButton("Texture Detail: OFF", 4)
-local SunRaysBtn = makeButton("SunRays: ON", 5)
-local DofBtn = makeButton("Depth Of Field: OFF", 6)
-local TimeBtn = makeButton("Time of Day: " .. formatClock(State.ClockTime), 7)
+local GrassBtn = makeButton("Grass Blades: OFF", 3)
+local FarCullBtn = makeButton("Far Cull: OFF", 4)
+local TextureBtn = makeButton("Texture Detail: OFF", 5)
+local SunRaysBtn = makeButton("SunRays: ON", 6)
+local DofBtn = makeButton("Depth Of Field: OFF", 7)
+local TimeBtn = makeButton("Time of Day: " .. formatClock(State.ClockTime), 8)
 
 local TimeInputRow = Instance.new("Frame")
 TimeInputRow.Size = UDim2.new(1, 0, 0, 32)
-TimeInputRow.LayoutOrder = 8
+TimeInputRow.LayoutOrder = 9
 TimeInputRow.BackgroundTransparency = 1
 TimeInputRow.Parent = Body
 
@@ -681,7 +773,7 @@ local TimeInputBox = Instance.new("TextBox")
 TimeInputBox.Size = UDim2.new(0.7, -4, 1, 0)
 TimeInputBox.Position = UDim2.new(0, 0, 0, 0)
 TimeInputBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 13:00)"
+TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 14:30)"
 TimeInputBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
 TimeInputBox.Text = ""
 TimeInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -713,7 +805,7 @@ local SetTimeCorner = Instance.new("UICorner")
 SetTimeCorner.CornerRadius = UDim.new(0, 6)
 SetTimeCorner.Parent = SetTimeBtn
 
-local FPSBtn = makeButton("FPS Cap: Default", 9)
+local FPSBtn = makeButton("FPS Cap: Default", 10)
 
 local function syncUI()
 	local periodLabel = getTimePeriodName(State.ClockTime)
@@ -735,6 +827,7 @@ local function syncUI()
 		end
 	end
 
+	GrassBtn.Text = "Grass Blades: " .. (State.GrassEnabled and "ON" or "OFF")
 	FarCullBtn.Text = "Far Cull: " .. (State.FarCullEnabled and "ON" or "OFF")
 	TextureBtn.Text = "Texture Detail: " .. (State.TextureEnabled and "ON" or "OFF")
 	SunRaysBtn.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF")
@@ -801,7 +894,7 @@ end
 
 local FPSLabel = Instance.new("TextLabel")
 FPSLabel.Size = UDim2.new(1, 0, 0, 20)
-FPSLabel.LayoutOrder = 10
+FPSLabel.LayoutOrder = 11
 FPSLabel.BackgroundTransparency = 1
 FPSLabel.Text = "FPS: --"
 FPSLabel.TextColor3 = Color3.fromRGB(165, 170, 190)
@@ -817,6 +910,12 @@ ToggleHDBtn.MouseButton1Click:Connect(function()
 		disableHD()
 		syncUI()
 	end
+end)
+
+GrassBtn.MouseButton1Click:Connect(function()
+	State.GrassEnabled = not State.GrassEnabled
+	updateGrassBlades()
+	syncUI()
 end)
 
 FarCullBtn.MouseButton1Click:Connect(function()
@@ -843,8 +942,8 @@ DofBtn.MouseButton1Click:Connect(function()
 	syncUI()
 end)
 
-local timeCycle = { 7.5, 13.0, 16.5, 21.5, 23.0 }
-local timeIdx = 4
+local timeCycle = { 7.5, 14.5, 16.5, 21.5, 23.0 }
+local timeIdx = 2
 TimeBtn.MouseButton1Click:Connect(function()
 	timeIdx = (timeIdx % #timeCycle) + 1
 	local t = timeCycle[timeIdx]
@@ -894,16 +993,25 @@ syncUI()
 local frames = 0
 local elapsed = 0
 local cullElapsed = 0
+local grassElapsed = 0
 RunService.RenderStepped:Connect(function(dt)
 	if not ScreenGui.Parent then return end
 	frames += 1
 	elapsed += dt
 	cullElapsed += dt
+	grassElapsed += dt
 
 	if cullElapsed >= 1.0 then
 		cullElapsed = 0
 		if State.HDEnabled and State.FarCullEnabled then
 			updateFarCull()
+		end
+	end
+
+	if grassElapsed >= 2.0 then
+		grassElapsed = 0
+		if State.HDEnabled and State.GrassEnabled then
+			updateGrassBlades()
 		end
 	end
 
