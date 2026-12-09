@@ -388,6 +388,7 @@ MainStroke.Thickness = 1.5
 MainStroke.Parent = MainFrame
 
 local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
 TopBar.Size = UDim2.new(1, 0, 0, 38)
 TopBar.BackgroundColor3 = Color3.fromRGB(26, 26, 33)
 TopBar.BorderSizePixel = 0
@@ -398,6 +399,7 @@ TopCorner.CornerRadius = UDim.new(0, 10)
 TopCorner.Parent = TopBar
 
 local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Name = "TitleLabel"
 TitleLabel.Size = UDim2.new(1, -80, 1, 0)
 TitleLabel.Position = UDim2.fromOffset(12, 0)
 TitleLabel.BackgroundTransparency = 1
@@ -409,6 +411,7 @@ TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = TopBar
 
 local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Name = "MinimizeBtn"
 MinimizeBtn.Size = UDim2.fromOffset(28, 24)
 MinimizeBtn.Position = UDim2.new(1, -64, 0.5, -12)
 MinimizeBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 58)
@@ -423,6 +426,7 @@ MinCorner.CornerRadius = UDim.new(0, 6)
 MinCorner.Parent = MinimizeBtn
 
 local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
 CloseBtn.Size = UDim2.fromOffset(28, 24)
 CloseBtn.Position = UDim2.new(1, -32, 0.5, -12)
 CloseBtn.BackgroundColor3 = Color3.fromRGB(165, 45, 55)
@@ -434,9 +438,10 @@ CloseBtn.Parent = TopBar
 
 local CloseCorner = Instance.new("UICorner")
 CloseCorner.CornerRadius = UDim.new(0, 6)
-CloseBtn.Parent = CloseBtn
+CloseCorner.Parent = CloseBtn
 
 local MiniToggle = Instance.new("TextButton")
+MiniToggle.Name = "MiniToggle"
 MiniToggle.Size = UDim2.fromOffset(115, 32)
 MiniToggle.Position = UDim2.new(0, 16, 0.5, -16)
 MiniToggle.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
@@ -463,6 +468,7 @@ MiniStroke.Thickness = 1.2
 MiniStroke.Parent = MiniToggle
 
 local Body = Instance.new("ScrollingFrame")
+Body.Name = "Body"
 Body.Size = UDim2.new(1, -24, 1, -50)
 Body.Position = UDim2.fromOffset(12, 44)
 Body.BackgroundTransparency = 1
@@ -983,6 +989,7 @@ for _, item in ipairs(presetList) do
 end
 
 local FPSLabel = Instance.new("TextLabel")
+FPSLabel.Name = "FPSLabel"
 FPSLabel.Size = UDim2.new(1, 0, 0, 18)
 FPSLabel.LayoutOrder = 15
 FPSLabel.BackgroundTransparency = 1
