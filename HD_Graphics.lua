@@ -21,9 +21,8 @@ local originalLighting = {
 }
 
 local State = {
-    HDEnabled = false, ActivePreset = "RealisticDetail", SunRaysEnabled = true, DofEnabled = false,
-    FPSEnabled = false, FPSCap = 120, ClockTime = 16.2, CustomClockTime = nil, TerrainHD = false, TerrainGrass = true,
-    UIScale = 1, UIWidth = 600, UIHeight = 350, UITransparency = 0
+    SunRaysEnabled = true, DofEnabled = false, ClockTime = 16.2, CustomClockTime = nil, TerrainHD = false, TerrainGrass = true, TerrainColor = false,
+    UIScale = 1, UIWidth = 600, UIHeight = 380, UITransparency = 0
 }
 
 local isSSRActive = false
@@ -94,7 +93,6 @@ local function cleanSSR()
 end
 
 local function resetAll()
-    State.HDEnabled = false
     cleanSSR()
     if textureConnection then textureConnection:Disconnect() textureConnection = nil end
     for _, effect in ipairs(Lighting:GetChildren()) do
@@ -127,7 +125,7 @@ local Presets = {
         GeographicLatitude = 28, ClockTime = 16.2, Ambient = Color3.fromRGB(58, 64, 76), OutdoorAmbient = Color3.fromRGB(92, 104, 122),
         ColorShift_Top = Color3.fromRGB(255, 244, 224), ColorShift_Bottom = Color3.fromRGB(62, 68, 78), AtmoDensity = 0.31, AtmoOffset = 0.22,
         AtmoGlare = 0.32, AtmoHaze = 1.15, AtmoColor = Color3.fromRGB(204, 218, 236), AtmoDecay = Color3.fromRGB(118, 138, 166),
-        BloomIntensity = 0.32, BloomSize = 22, BloomThreshold = 1.15, Contrast = 0.12, Saturation = 0.06, TintColor = Color3.fromRGB(255, 250, 242),
+        BloomIntensity = 0.32, BloomSize = 22, BloomThreshold = 1.15, Contrast = 0.15, Saturation = 0.1, TintColor = Color3.fromRGB(255, 250, 242),
         SunRaysIntensity = 0.06, SunRaysSpread = 0.72, DofEnabled = false
     },
     UltraHD = {
@@ -135,7 +133,7 @@ local Presets = {
         GeographicLatitude = 23, ClockTime = 16.5, Ambient = Color3.fromRGB(65, 70, 82), OutdoorAmbient = Color3.fromRGB(100, 112, 128),
         ColorShift_Top = Color3.fromRGB(255, 248, 238), ColorShift_Bottom = Color3.fromRGB(70, 74, 84), AtmoDensity = 0.35, AtmoOffset = 0.25,
         AtmoGlare = 0.4, AtmoHaze = 1.2, AtmoColor = Color3.fromRGB(199, 215, 235), AtmoDecay = Color3.fromRGB(106, 132, 168),
-        BloomIntensity = 0.52, BloomSize = 24, BloomThreshold = 1.05, Contrast = 0.14, Saturation = 0.16, TintColor = Color3.fromRGB(255, 248, 238),
+        BloomIntensity = 0.52, BloomSize = 24, BloomThreshold = 1.05, Contrast = 0.2, Saturation = 0.2, TintColor = Color3.fromRGB(255, 248, 238),
         SunRaysIntensity = 0.08, SunRaysSpread = 0.65, DofEnabled = false
     },
     Cinematic = {
@@ -143,7 +141,7 @@ local Presets = {
         GeographicLatitude = 18, ClockTime = 17.8, Ambient = Color3.fromRGB(54, 48, 58), OutdoorAmbient = Color3.fromRGB(88, 78, 92),
         ColorShift_Top = Color3.fromRGB(255, 218, 184), ColorShift_Bottom = Color3.fromRGB(58, 52, 64), AtmoDensity = 0.44, AtmoOffset = 0.35,
         AtmoGlare = 0.58, AtmoHaze = 1.75, AtmoColor = Color3.fromRGB(235, 202, 178), AtmoDecay = Color3.fromRGB(122, 106, 138),
-        BloomIntensity = 0.72, BloomSize = 32, BloomThreshold = 0.95, Contrast = 0.2, Saturation = 0.12, TintColor = Color3.fromRGB(255, 226, 198),
+        BloomIntensity = 0.72, BloomSize = 32, BloomThreshold = 0.95, Contrast = 0.25, Saturation = 0.15, TintColor = Color3.fromRGB(255, 226, 198),
         SunRaysIntensity = 0.13, SunRaysSpread = 0.85, DofEnabled = true
     }
 }
@@ -160,7 +158,6 @@ local skyPresets = {
 
 local function applySynhPreset(cfg)
     resetAll()
-    State.HDEnabled = true
     local Atmosphere = getOrCreate("Atmosphere", "SY_Atmosphere")
     local Bloom = getOrCreate("BloomEffect", "SY_Bloom")
     local ColorCorrection = getOrCreate("ColorCorrectionEffect", "SY_ColorCorrection")
@@ -186,7 +183,6 @@ local function applySynhPreset(cfg)
     Atmosphere.Haze = cfg.AtmoHaze
     Atmosphere.Color = cfg.AtmoColor
     Atmosphere.Decay = cfg.AtmoDecay
-
     Bloom.Intensity = cfg.BloomIntensity
     Bloom.Size = cfg.BloomSize
     Bloom.Threshold = cfg.BloomThreshold
@@ -205,31 +201,33 @@ end
 
 local function applyRtxPreset(type)
     resetAll()
-    State.HDEnabled = true
     if type == "CyberRain" then
         Lighting.ClockTime = 14
-        Lighting.Brightness = 0.8
+        Lighting.Brightness = 1.5
         local atmo = getOrCreate("Atmosphere", "SY_Atmo")
-        atmo.Density = 0.65 atmo.Haze = 4
-        getOrCreate("BlurEffect", "SY_Blur").Size = 6
-        getOrCreate("ColorCorrectionEffect", "SY_CC").Saturation = -0.5
+        atmo.Density = 0.4
+        atmo.Haze = 2
+        getOrCreate("ColorCorrectionEffect", "SY_CC").Saturation = -0.2
+        getOrCreate("ColorCorrectionEffect", "SY_CC").Contrast = 0.2
         for _, v in pairs(Workspace:GetDescendants()) do
             if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.4 end
         end
     elseif type == "SoftSunset" then
         Lighting.ClockTime = 17.6
         Lighting.Brightness = 2.5
-        Lighting.ExposureCompensation = -0.25
+        Lighting.ExposureCompensation = -0.1
         for _, v in pairs(Workspace:GetDescendants()) do
             if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.15 end
         end
         Lighting.EnvironmentDiffuseScale = 0.5
         Lighting.EnvironmentSpecularScale = 1
         local atmo = getOrCreate("Atmosphere", "SY_Atmo")
-        atmo.Density = 0.35 atmo.Color = Color3.fromRGB(255, 110, 40)
-        getOrCreate("BlurEffect", "SY_Blur").Size = 4
+        atmo.Density = 0.35
+        atmo.Color = Color3.fromRGB(255, 110, 40)
         local cc = getOrCreate("ColorCorrectionEffect", "SY_CC")
-        cc.Saturation = 0.6 cc.TintColor = Color3.fromRGB(255, 210, 170)
+        cc.Saturation = 0.6
+        cc.Contrast = 0.2
+        cc.TintColor = Color3.fromRGB(255, 210, 170)
         getOrCreate("SunRaysEffect", "SY_SR").Intensity = 0.3
     elseif type == "Basic" then
         Lighting.ClockTime = 17.3
@@ -241,13 +239,19 @@ local function applyRtxPreset(type)
         Lighting.EnvironmentSpecularScale = 1
         Lighting.OutdoorAmbient = Color3.fromRGB(125, 135, 145)
         local atmo = getOrCreate("Atmosphere", "SY_Atmo")
-        atmo.Density = 0.25 atmo.Color = Color3.fromRGB(255, 170, 90) atmo.Decay = Color3.fromRGB(160, 190, 220)
+        atmo.Density = 0.25
+        atmo.Color = Color3.fromRGB(255, 170, 90)
+        atmo.Decay = Color3.fromRGB(160, 190, 220)
         local cc = getOrCreate("ColorCorrectionEffect", "SY_CC")
-        cc.TintColor = Color3.fromRGB(235, 242, 255) cc.Saturation = 0.1 cc.Contrast = 0.2
+        cc.TintColor = Color3.fromRGB(235, 242, 255)
+        cc.Saturation = 0.1
+        cc.Contrast = 0.2
         local sr = getOrCreate("SunRaysEffect", "SY_SR")
-        sr.Intensity = 0.45 sr.Spread = 0.6
+        sr.Intensity = 0.45
+        sr.Spread = 0.6
         local bl = getOrCreate("BloomEffect", "SY_Bloom")
-        bl.Intensity = 0.4 bl.Size = 15
+        bl.Intensity = 0.4
+        bl.Size = 15
     elseif type == "HDTextures" then
         for _, v in pairs(Workspace:GetDescendants()) do
             if v:IsA("BasePart") then
@@ -285,7 +289,7 @@ local function updateFloorHeight()
     if result then
         mirrorY = result.Position.Y
         if basePart then
-            if math.abs(root.Position.Y - mirrorY) > 35 then basePart.Transparency = 1 else basePart.Transparency = 5 end
+            if math.abs(root.Position.Y - mirrorY) > 35 then basePart.Transparency = 1 else basePart.Transparency = 0.95 end
         end
     else
         if basePart then basePart.Transparency = 1 end
@@ -312,8 +316,9 @@ local function wrapPart(part)
         part.Archivable = oldArchivable
         for _, child in ipairs(clone:GetChildren()) do child:Destroy() end
         clone.Name = "SSR_Reflective_Layer"
-        clone.Material = Enum.Material.Glass
-        clone.Transparency = 4
+        clone.Material = Enum.Material.SmoothPlastic
+        clone.Reflectance = 1
+        clone.Transparency = 0.9
         clone.CanCollide = false
         clone.CanTouch = false
         clone.CanQuery = false
@@ -321,8 +326,6 @@ local function wrapPart(part)
         if clone:IsA("MeshPart") then clone.TextureID = "" end
         clone.Size = part.Size + Vector3.new(0.015, 0.015, 0.015)
         clone.CFrame = part.CFrame
-        local hl = Instance.new("Highlight")
-        hl.FillTransparency = 1 hl.OutlineTransparency = 1 hl.Parent = clone
         clone.Parent = part
         wrappedParts[part] = clone
     end)
@@ -331,7 +334,6 @@ end
 local function applySSRPreset(index)
     resetAll()
     isSSRActive = true
-    State.HDEnabled = true
     currentPresetIndex = index
     local preset = skyPresets[index]
     local sky = Lighting:FindFirstChildOfClass("Sky")
@@ -349,25 +351,28 @@ local function applySSRPreset(index)
     Lighting.GlobalShadows = true
     local isDay = preset.Name:find("Daylight")
     local bloom = getOrCreate("BloomEffect", "SY_Bloom")
-    bloom.Intensity = isDay and 0.5 or 1.3 bloom.Size = isDay and 15 or 26 bloom.Threshold = 0.8
+    bloom.Intensity = isDay and 0.5 or 1.3
+    bloom.Size = isDay and 15 or 26
+    bloom.Threshold = 0.8
     local cc = getOrCreate("ColorCorrectionEffect", "SY_CC")
-    cc.Contrast = isDay and 0.12 or 0.22 cc.Saturation = isDay and 0.15 or 0.25 cc.TintColor = Color3.fromRGB(255, 255, 255)
+    cc.Contrast = isDay and 0.15 or 0.25
+    cc.Saturation = isDay and 0.15 or 0.25
+    cc.TintColor = Color3.fromRGB(255, 255, 255)
     local sunRays = getOrCreate("SunRaysEffect", "SY_SR")
-    sunRays.Intensity = isDay and 0.1 or 0.25 sunRays.Spread = 0.75
-    local dof = getOrCreate("DepthOfFieldEffect", "SY_DOF")
-    dof.FarIntensity = 0.15 dof.FocusDistance = 35 dof.InFocusRadius = 25 dof.NearIntensity = 0
+    sunRays.Intensity = isDay and 0.1 or 0.25
+    sunRays.Spread = 0.75
     if not basePart or not basePart.Parent then
         basePart = Instance.new("Part")
         basePart.Name = "RoShade_Glass"
         basePart.Size = Vector3.new(1000, 0.1, 1000)
-        basePart.Material = Enum.Material.Glass
-        basePart.Transparency = 5
+        basePart.Material = Enum.Material.SmoothPlastic
+        basePart.Reflectance = 1
+        basePart.Transparency = 0.95
         basePart.Anchored = true
         basePart.CanCollide = false
         basePart.CanTouch = false
         basePart.CanQuery = false
         basePart.CastShadow = false
-        local hl = Instance.new("Highlight") hl.FillTransparency = 1 hl.OutlineTransparency = 1 hl.Parent = basePart
         basePart.Parent = Workspace
     end
     task.spawn(function()
@@ -406,17 +411,18 @@ ScreenGui.Parent = PlayerGui
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.new(0, 600, 0, 350)
-MainFrame.Position = UDim2.new(0.5, -300, 0.5, -175)
-MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+MainFrame.Size = UDim2.new(0, 600, 0, 380)
+MainFrame.Position = UDim2.new(0.5, -300, 0.5, -190)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
+MainFrame.ClipsDescendants = true
 MainFrame.Parent = ScreenGui
 Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
 
 local MainStroke = Instance.new("UIStroke", MainFrame)
 MainStroke.Thickness = 1.5
-MainStroke.Color = Color3.fromRGB(255, 0, 0)
+MainStroke.Color = Color3.fromRGB(60, 60, 70)
 MainStroke.Transparency = 0.2
 
 local UIScale = Instance.new("UIScale")
@@ -424,255 +430,233 @@ UIScale.Parent = MainFrame
 
 local TopBar = Instance.new("Frame")
 TopBar.Size = UDim2.new(1, 0, 0, 35)
-TopBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+TopBar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 TopBar.BorderSizePixel = 0
 TopBar.Parent = MainFrame
-Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
 
 local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -80, 1, 0)
 TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "SYGraphics <font color='rgb(255,0,0)'>BY SynhDev</font>"
+TitleLabel.Text = "SYGraphics <font color='rgb(255,60,60)'>BY SynhDev</font>"
 TitleLabel.RichText = true
 TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Font = Enum.Font.GothamBold
-TitleLabel.TextSize = 12
+TitleLabel.TextSize = 13
 TitleLabel.Parent = TopBar
 
-local function createTopButton(text, pos, color)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 24, 0, 24)
+CloseBtn.Position = UDim2.new(1, -32, 0, 5.5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 12
+CloseBtn.Parent = TopBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
+
+local TabBar = Instance.new("Frame")
+TabBar.Size = UDim2.new(1, -20, 0, 35)
+TabBar.Position = UDim2.new(0, 10, 0, 40)
+TabBar.BackgroundTransparency = 1
+TabBar.Parent = MainFrame
+
+local TabLayout = Instance.new("UIListLayout", TabBar)
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.Padding = UDim.new(0, 5)
+TabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -20, 1, -85)
+ContentArea.Position = UDim2.new(0, 10, 0, 80)
+ContentArea.BackgroundTransparency = 1
+ContentArea.Parent = MainFrame
+
+local function createTabButton(text, order)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 22, 0, 22)
-    btn.Position = pos
+    btn.Size = UDim2.new(0, 135, 1, 0)
+    btn.LayoutOrder = order
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
     btn.Text = text
-    btn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
     btn.TextColor3 = Color3.fromRGB(200, 200, 200)
     btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 12
-    btn.Parent = TopBar
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-    local stroke = Instance.new("UIStroke", btn)
-    stroke.Color = color
-    stroke.Thickness = 1
+    btn.TextSize = 11
+    btn.Parent = TabBar
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
     return btn
 end
 
-local CloseBtn = createTopButton("×", UDim2.new(1, -28, 0, 6.5), Color3.fromRGB(255, 0, 0))
+local tabPresetsBtn = createTabButton("Presets", 1)
+local tabGraphicsBtn = createTabButton("Graphics", 2)
+local tabUIBtn = createTabButton("UI Settings", 3)
+local tabUtilityBtn = createTabButton("Utility", 4)
 
-local LeftPanel = Instance.new("ScrollingFrame")
-LeftPanel.Size = UDim2.new(0.6, -15, 1, -45)
-LeftPanel.Position = UDim2.new(0, 10, 0, 40)
-LeftPanel.BackgroundTransparency = 1
-LeftPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
-LeftPanel.AutomaticCanvasSize = Enum.AutomaticSize.Y
-LeftPanel.ScrollBarThickness = 2
-LeftPanel.ScrollBarImageColor3 = Color3.fromRGB(255, 0, 0)
-LeftPanel.Parent = MainFrame
-Instance.new("UIListLayout", LeftPanel).Padding = UDim.new(0, 6)
+local function createContentFrame()
+    local frame = Instance.new("ScrollingFrame")
+    frame.Size = UDim2.new(1, 0, 1, 0)
+    frame.BackgroundTransparency = 1
+    frame.CanvasSize = UDim2.new(0, 0, 0, 0)
+    frame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    frame.ScrollBarThickness = 2
+    frame.ScrollBarImageColor3 = Color3.fromRGB(255, 60, 60)
+    frame.Visible = false
+    frame.Parent = ContentArea
+    Instance.new("UIListLayout", frame).Padding = UDim.new(0, 6)
+    return frame
+end
 
-local RightPanel = Instance.new("Frame")
-RightPanel.Size = UDim2.new(0.4, -15, 1, -45)
-RightPanel.Position = UDim2.new(0.6, 5, 0, 40)
-RightPanel.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-RightPanel.BorderSizePixel = 0
-RightPanel.Parent = MainFrame
-Instance.new("UICorner", RightPanel).CornerRadius = UDim.new(0, 6)
-
-local RightLayout = Instance.new("UIListLayout", RightPanel)
-RightLayout.Padding = UDim.new(0, 8)
-RightLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-RightLayout.SortOrder = Enum.SortOrder.LayoutOrder
+local pagePresets = createContentFrame()
+local pageGraphics = createContentFrame()
+local pageUI = createContentFrame()
+local pageUtility = createContentFrame()
 
 local function createButton(parent, text, order, bgColor)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 32)
     btn.LayoutOrder = order
     btn.BackgroundColor3 = bgColor or Color3.fromRGB(25, 25, 30)
-    btn.Text = text:upper()
+    btn.Text = text
     btn.TextColor3 = Color3.fromRGB(240, 240, 240)
-    btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 10
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 11
     btn.Parent = parent
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
     local stroke = Instance.new("UIStroke", btn)
+    stroke.Color = Color3.fromRGB(45, 45, 55)
     stroke.Thickness = 1
-    stroke.Color = Color3.fromRGB(40, 40, 40)
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(45, 45, 55)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = bgColor or Color3.fromRGB(25, 25, 30)}):Play()
+    end)
     return btn
 end
 
-local PresetsTitle = Instance.new("TextLabel")
-PresetsTitle.Size = UDim2.new(1, 0, 0, 20)
-PresetsTitle.LayoutOrder = 0
-PresetsTitle.BackgroundTransparency = 1
-PresetsTitle.Text = "GRAPHICS PRESETS"
-PresetsTitle.TextColor3 = Color3.fromRGB(200, 200, 200)
-PresetsTitle.Font = Enum.Font.GothamBold
-PresetsTitle.TextSize = 11
-PresetsTitle.Parent = LeftPanel
+local btnRealistic = createButton(pagePresets, "1. Realistic Detail", 1)
+local btnUltraHD = createButton(pagePresets, "2. Ultra HD", 2)
+local btnCinematic = createButton(pagePresets, "3. Cinematic", 3)
+local btnCyberRain = createButton(pagePresets, "4. Cyber Rain", 4)
+local btnSoftSunset = createButton(pagePresets, "5. Soft Sunset RTX", 5)
+local btnBasicRTX = createButton(pagePresets, "6. Basic RTX", 6)
+local btnSSR1 = createButton(pagePresets, "7. Golden Sunset SSR", 7)
+local btnSSR2 = createButton(pagePresets, "8. Bright Daylight SSR", 8)
+local btnSSR3 = createButton(pagePresets, "9. Purple Nebula SSR", 9)
+local btnSSR4 = createButton(pagePresets, "10. Cyberpunk Red SSR", 10)
 
-local btnRealistic = createButton(LeftPanel, "1. Realistic Detail", 1)
-local btnUltraHD = createButton(LeftPanel, "2. Ultra HD", 2)
-local btnCinematic = createButton(LeftPanel, "3. Cinematic", 3)
-local btnCyberRain = createButton(LeftPanel, "4. Cyber Rain", 4)
-local btnSoftSunset = createButton(LeftPanel, "5. Soft Sunset RTX", 5)
-local btnBasicRTX = createButton(LeftPanel, "6. Basic RTX", 6)
-local btnSSR1 = createButton(LeftPanel, "7. Golden Sunset SSR", 7)
-local btnSSR2 = createButton(LeftPanel, "8. Bright Daylight SSR", 8)
-local btnSSR3 = createButton(LeftPanel, "9. Purple Nebula SSR", 9)
-local btnSSR4 = createButton(LeftPanel, "10. Cyberpunk Red SSR", 10)
-local btnHDTex = createButton(LeftPanel, "11. HD Textures", 11)
-local btnResetAll = createButton(LeftPanel, "12. Reset All", 12, Color3.fromRGB(150, 30, 30))
+local btnHDTex = createButton(pageGraphics, "Toggle HD Textures", 1)
+local btnResetTex = createButton(pageGraphics, "Reset Textures", 2)
+local btnGrass = createButton(pageGraphics, "Terrain 3D Grass: ON", 3)
+local btnTerrainHD = createButton(pageGraphics, "Terrain HD (LeafyGrass): OFF", 4)
+local btnTerrainColor = createButton(pageGraphics, "Terrain Color: Brown", 5)
+local btnSunRays = createButton(pageGraphics, "SunRays: ON", 6)
+local btnDof = createButton(pageGraphics, "Depth of Field: OFF", 7)
 
-local UISettingsTitle = Instance.new("TextLabel")
-UISettingsTitle.Size = UDim2.new(1, 0, 0, 20)
-UISettingsTitle.LayoutOrder = 0
-UISettingsTitle.BackgroundTransparency = 1
-UISettingsTitle.Text = "UI SETTINGS"
-UISettingsTitle.TextColor3 = Color3.fromRGB(200, 200, 200)
-UISettingsTitle.Font = Enum.Font.GothamBold
-UISettingsTitle.TextSize = 11
-UISettingsTitle.Parent = RightPanel
+local function createUIRow(parent, labelText, order)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, 0, 0, 50)
+    row.LayoutOrder = order
+    row.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    row.Parent = parent
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -10, 0, 20)
+    label.Position = UDim2.new(0, 5, 0, 5)
+    label.BackgroundTransparency = 1
+    label.Text = labelText
+    label.TextColor3 = Color3.fromRGB(200, 200, 200)
+    label.Font = Enum.Font.GothamSemibold
+    label.TextSize = 11
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = row
+    
+    local minus = Instance.new("TextButton")
+    minus.Size = UDim2.new(0.5, -5, 0, 20)
+    minus.Position = UDim2.new(0, 5, 0, 25)
+    minus.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    minus.Text = "-"
+    minus.TextColor3 = Color3.fromRGB(255, 255, 255)
+    minus.Font = Enum.Font.GothamBold
+    minus.Parent = row
+    Instance.new("UICorner", minus).CornerRadius = UDim.new(0, 4)
+    
+    local plus = Instance.new("TextButton")
+    plus.Size = UDim2.new(0.5, -5, 0, 20)
+    plus.Position = UDim2.new(0.5, 0, 0, 25)
+    plus.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+    plus.Text = "+"
+    plus.TextColor3 = Color3.fromRGB(255, 255, 255)
+    plus.Font = Enum.Font.GothamBold
+    plus.Parent = row
+    Instance.new("UICorner", plus).CornerRadius = UDim.new(0, 4)
+    
+    return label, minus, plus
+end
 
-local ScaleLabel = Instance.new("TextLabel")
-ScaleLabel.Size = UDim2.new(0.9, 0, 0, 20)
-ScaleLabel.LayoutOrder = 1
-ScaleLabel.BackgroundTransparency = 1
-ScaleLabel.Text = "Scale: 1.0x"
-ScaleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-ScaleLabel.Font = Enum.Font.Gotham
-ScaleLabel.TextSize = 11
-ScaleLabel.Parent = RightPanel
+local lblScale, btnScaleMinus, btnScalePlus = createUIRow(pageUI, "Scale: 1.0x", 1)
+local lblWidth, btnWidthMinus, btnWidthPlus = createUIRow(pageUI, "Lebar: 600px", 2)
+local lblHeight, btnHeightMinus, btnHeightPlus = createUIRow(pageUI, "Tinggi: 380px", 3)
+local lblTrans, btnTransMinus, btnTransPlus = createUIRow(pageUI, "Transparansi: 0%", 4)
 
-local ScaleRow = Instance.new("Frame")
-ScaleRow.Size = UDim2.new(0.9, 0, 0, 25)
-ScaleRow.LayoutOrder = 2
-ScaleRow.BackgroundTransparency = 1
-ScaleRow.Parent = RightPanel
+local TimeRow = Instance.new("Frame")
+TimeRow.Size = UDim2.new(1, 0, 0, 35)
+TimeRow.LayoutOrder = 1
+TimeRow.BackgroundTransparency = 1
+TimeRow.Parent = pageUtility
 
-local ScaleMinus = Instance.new("TextButton")
-ScaleMinus.Size = UDim2.new(0.5, -2, 1, 0)
-ScaleMinus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-ScaleMinus.Text = "-"
-ScaleMinus.TextColor3 = Color3.fromRGB(255, 255, 255)
-ScaleMinus.Font = Enum.Font.GothamBold
-ScaleMinus.Parent = ScaleRow
-Instance.new("UICorner", ScaleMinus).CornerRadius = UDim.new(0, 4)
+local TimeInputBox = Instance.new("TextBox")
+TimeInputBox.Size = UDim2.new(0.6, -4, 1, 0)
+TimeInputBox.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 16.5)"
+TimeInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+TimeInputBox.Font = Enum.Font.Gotham
+TimeInputBox.TextSize = 11
+TimeInputBox.ClearTextOnFocus = false
+TimeInputBox.Parent = TimeRow
+Instance.new("UICorner", TimeInputBox).CornerRadius = UDim.new(0, 6)
+Instance.new("UIStroke", TimeInputBox).Color = Color3.fromRGB(45, 45, 55)
 
-local ScalePlus = Instance.new("TextButton")
-ScalePlus.Size = UDim2.new(0.5, -2, 1, 0)
-ScalePlus.Position = UDim2.new(0.5, 2, 0, 0)
-ScalePlus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-ScalePlus.Text = "+"
-ScalePlus.TextColor3 = Color3.fromRGB(255, 255, 255)
-ScalePlus.Font = Enum.Font.GothamBold
-ScalePlus.Parent = ScaleRow
-Instance.new("UICorner", ScalePlus).CornerRadius = UDim.new(0, 4)
+local SetTimeBtn = Instance.new("TextButton")
+SetTimeBtn.Size = UDim2.new(0.4, -4, 1, 0)
+SetTimeBtn.Position = UDim2.new(0.6, 4, 0, 0)
+SetTimeBtn.BackgroundColor3 = Color3.fromRGB(50, 100, 200)
+SetTimeBtn.Text = "Set Jam"
+SetTimeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SetTimeBtn.Font = Enum.Font.GothamBold
+SetTimeBtn.TextSize = 11
+SetTimeBtn.Parent = TimeRow
+Instance.new("UICorner", SetTimeBtn).CornerRadius = UDim.new(0, 6)
 
-local WidthLabel = Instance.new("TextLabel")
-WidthLabel.Size = UDim2.new(0.9, 0, 0, 20)
-WidthLabel.LayoutOrder = 3
-WidthLabel.BackgroundTransparency = 1
-WidthLabel.Text = "Lebar: 600px"
-WidthLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-WidthLabel.Font = Enum.Font.Gotham
-WidthLabel.TextSize = 11
-WidthLabel.Parent = RightPanel
+local btnFPS = createButton(pageUtility, "FPS Cap: Default", 2)
+local lblFPS = Instance.new("TextLabel")
+lblFPS.Size = UDim2.new(1, 0, 0, 25)
+lblFPS.LayoutOrder = 3
+lblFPS.BackgroundTransparency = 1
+lblFPS.Text = "FPS: --"
+lblFPS.TextColor3 = Color3.fromRGB(150, 255, 150)
+lblFPS.Font = Enum.Font.GothamBold
+lblFPS.TextSize = 12
+lblFPS.TextXAlignment = Enum.TextXAlignment.Center
+lblFPS.Parent = pageUtility
 
-local WidthRow = Instance.new("Frame")
-WidthRow.Size = UDim2.new(0.9, 0, 0, 25)
-WidthRow.LayoutOrder = 4
-WidthRow.BackgroundTransparency = 1
-WidthRow.Parent = RightPanel
+local btnResetAll = createButton(pageUtility, "RESET ALL SHADERS", 4, Color3.fromRGB(180, 40, 40))
 
-local WidthMinus = Instance.new("TextButton")
-WidthMinus.Size = UDim2.new(0.5, -2, 1, 0)
-WidthMinus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-WidthMinus.Text = "-"
-WidthMinus.TextColor3 = Color3.fromRGB(255, 255, 255)
-WidthMinus.Font = Enum.Font.GothamBold
-WidthMinus.Parent = WidthRow
-Instance.new("UICorner", WidthMinus).CornerRadius = UDim.new(0, 4)
+local function switchTab(page)
+    pagePresets.Visible = false
+    pageGraphics.Visible = false
+    pageUI.Visible = false
+    pageUtility.Visible = false
+    page.Visible = true
+end
 
-local WidthPlus = Instance.new("TextButton")
-WidthPlus.Size = UDim2.new(0.5, -2, 1, 0)
-WidthPlus.Position = UDim2.new(0.5, 2, 0, 0)
-WidthPlus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-WidthPlus.Text = "+"
-WidthPlus.TextColor3 = Color3.fromRGB(255, 255, 255)
-WidthPlus.Font = Enum.Font.GothamBold
-WidthPlus.Parent = WidthRow
-Instance.new("UICorner", WidthPlus).CornerRadius = UDim.new(0, 4)
-
-local HeightLabel = Instance.new("TextLabel")
-HeightLabel.Size = UDim2.new(0.9, 0, 0, 20)
-HeightLabel.LayoutOrder = 5
-HeightLabel.BackgroundTransparency = 1
-HeightLabel.Text = "Tinggi: 350px"
-HeightLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-HeightLabel.Font = Enum.Font.Gotham
-HeightLabel.TextSize = 11
-HeightLabel.Parent = RightPanel
-
-local HeightRow = Instance.new("Frame")
-HeightRow.Size = UDim2.new(0.9, 0, 0, 25)
-HeightRow.LayoutOrder = 6
-HeightRow.BackgroundTransparency = 1
-HeightRow.Parent = RightPanel
-
-local HeightMinus = Instance.new("TextButton")
-HeightMinus.Size = UDim2.new(0.5, -2, 1, 0)
-HeightMinus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-HeightMinus.Text = "-"
-HeightMinus.TextColor3 = Color3.fromRGB(255, 255, 255)
-HeightMinus.Font = Enum.Font.GothamBold
-HeightMinus.Parent = HeightRow
-Instance.new("UICorner", HeightMinus).CornerRadius = UDim.new(0, 4)
-
-local HeightPlus = Instance.new("TextButton")
-HeightPlus.Size = UDim2.new(0.5, -2, 1, 0)
-HeightPlus.Position = UDim2.new(0.5, 2, 0, 0)
-HeightPlus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-HeightPlus.Text = "+"
-HeightPlus.TextColor3 = Color3.fromRGB(255, 255, 255)
-HeightPlus.Font = Enum.Font.GothamBold
-HeightPlus.Parent = HeightRow
-Instance.new("UICorner", HeightPlus).CornerRadius = UDim.new(0, 4)
-
-local TransLabel = Instance.new("TextLabel")
-TransLabel.Size = UDim2.new(0.9, 0, 0, 20)
-TransLabel.LayoutOrder = 7
-TransLabel.BackgroundTransparency = 1
-TransLabel.Text = "Transparansi: 0%"
-TransLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-TransLabel.Font = Enum.Font.Gotham
-TransLabel.TextSize = 11
-TransLabel.Parent = RightPanel
-
-local TransRow = Instance.new("Frame")
-TransRow.Size = UDim2.new(0.9, 0, 0, 25)
-TransRow.LayoutOrder = 8
-TransRow.BackgroundTransparency = 1
-TransRow.Parent = RightPanel
-
-local TransMinus = Instance.new("TextButton")
-TransMinus.Size = UDim2.new(0.5, -2, 1, 0)
-TransMinus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-TransMinus.Text = "-"
-TransMinus.TextColor3 = Color3.fromRGB(255, 255, 255)
-TransMinus.Font = Enum.Font.GothamBold
-TransMinus.Parent = TransRow
-Instance.new("UICorner", TransMinus).CornerRadius = UDim.new(0, 4)
-
-local TransPlus = Instance.new("TextButton")
-TransPlus.Size = UDim2.new(0.5, -2, 1, 0)
-TransPlus.Position = UDim2.new(0.5, 2, 0, 0)
-TransPlus.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
-TransPlus.Text = "+"
-TransPlus.TextColor3 = Color3.fromRGB(255, 255, 255)
-TransPlus.Font = Enum.Font.GothamBold
-TransPlus.Parent = TransRow
-Instance.new("UICorner", TransPlus).CornerRadius = UDim.new(0, 4)
+tabPresetsBtn.MouseButton1Click:Connect(function() switchTab(pagePresets) end)
+tabGraphicsBtn.MouseButton1Click:Connect(function() switchTab(pageGraphics) end)
+tabUIBtn.MouseButton1Click:Connect(function() switchTab(pageUI) end)
+tabUtilityBtn.MouseButton1Click:Connect(function() switchTab(pageUtility) end)
+switchTab(pagePresets)
 
 btnRealistic.MouseButton1Click:Connect(function() applySynhPreset(Presets.RealisticDetail) end)
 btnUltraHD.MouseButton1Click:Connect(function() applySynhPreset(Presets.UltraHD) end)
@@ -684,63 +668,129 @@ btnSSR1.MouseButton1Click:Connect(function() applySSRPreset(1) end)
 btnSSR2.MouseButton1Click:Connect(function() applySSRPreset(2) end)
 btnSSR3.MouseButton1Click:Connect(function() applySSRPreset(3) end)
 btnSSR4.MouseButton1Click:Connect(function() applySSRPreset(4) end)
+
 btnHDTex.MouseButton1Click:Connect(function() applyRtxPreset("HDTextures") end)
+btnResetTex.MouseButton1Click:Connect(function() applyRtxPreset("ResetTextures") end)
+
+btnGrass.MouseButton1Click:Connect(function()
+    State.TerrainGrass = not State.TerrainGrass
+    btnGrass.Text = "Terrain 3D Grass: " .. (State.TerrainGrass and "ON" or "OFF")
+    if terrain then terrain.Decoration = State.TerrainGrass end
+end)
+
+btnTerrainHD.MouseButton1Click:Connect(function()
+    State.TerrainHD = not State.TerrainHD
+    btnTerrainHD.Text = "Terrain HD (LeafyGrass): " .. (State.TerrainHD and "ON" or "OFF")
+    if terrain then
+        local region = Region3.new(Vector3.new(-2000, -500, -2000), Vector3.new(2000, 500, 2000))
+        if State.TerrainHD then
+            terrain:ReplaceMaterial(region, 4, Enum.Material.Grass, Enum.Material.LeafyGrass)
+        else
+            terrain:ReplaceMaterial(region, 4, Enum.Material.LeafyGrass, Enum.Material.Grass)
+        end
+    end
+end)
+
+btnTerrainColor.MouseButton1Click:Connect(function()
+    State.TerrainColor = not State.TerrainColor
+    btnTerrainColor.Text = "Terrain Color: " .. (State.TerrainColor and "Green" or "Brown")
+    if terrain then
+        if State.TerrainColor then
+            terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(90, 170, 60))
+            terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(90, 170, 60))
+            terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(90, 170, 60))
+        else
+            terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(115, 132, 74))
+            terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(115, 132, 74))
+            terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(102, 92, 59))
+        end
+    end
+end)
+
+btnSunRays.MouseButton1Click:Connect(function()
+    State.SunRaysEnabled = not State.SunRaysEnabled
+    btnSunRays.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF")
+    local sr = Lighting:FindFirstChild("SY_SunRays") or Lighting:FindFirstChild("SY_SR")
+    if sr then sr.Enabled = State.SunRaysEnabled end
+end)
+
+btnDof.MouseButton1Click:Connect(function()
+    State.DofEnabled = not State.DofEnabled
+    btnDof.Text = "Depth of Field: " .. (State.DofEnabled and "ON" or "OFF")
+    local dof = Lighting:FindFirstChild("SY_DepthOfField") or Lighting:FindFirstChild("SY_DOF")
+    if dof then dof.Enabled = State.DofEnabled end
+end)
+
+SetTimeBtn.MouseButton1Click:Connect(function()
+    local parsed = parseClockInput(TimeInputBox.Text)
+    if parsed then
+        State.ClockTime = parsed
+        State.CustomClockTime = parsed
+        pcall(function() Lighting.ClockTime = parsed end)
+        TimeInputBox.Text = formatClock(parsed)
+    else
+        TimeInputBox.Text = ""
+        TimeInputBox.PlaceholderText = "Format salah! Cth: 22:00"
+    end
+end)
+
+local fpsCaps = { 60, 120, 240, 0 }
+local fpsIdx = 2
+btnFPS.MouseButton1Click:Connect(function()
+    fpsIdx = (fpsIdx % #fpsCaps) + 1
+    local cap = fpsCaps[fpsIdx]
+    setFPS(cap)
+    btnFPS.Text = "FPS Cap: " .. (cap == 0 and "Uncapped" or tostring(cap))
+end)
+
 btnResetAll.MouseButton1Click:Connect(function() resetAll() end)
 
-ScaleMinus.MouseButton1Click:Connect(function()
+btnScaleMinus.MouseButton1Click:Connect(function()
     State.UIScale = math.max(0.5, State.UIScale - 0.1)
     UIScale.Scale = State.UIScale
-    ScaleLabel.Text = "Scale: " .. string.format("%.1f", State.UIScale) .. "x"
+    lblScale.Text = "Scale: " .. string.format("%.1f", State.UIScale) .. "x"
 end)
-
-ScalePlus.MouseButton1Click:Connect(function()
+btnScalePlus.MouseButton1Click:Connect(function()
     State.UIScale = math.min(2.0, State.UIScale + 0.1)
     UIScale.Scale = State.UIScale
-    ScaleLabel.Text = "Scale: " .. string.format("%.1f", State.UIScale) .. "x"
+    lblScale.Text = "Scale: " .. string.format("%.1f", State.UIScale) .. "x"
 end)
 
-WidthMinus.MouseButton1Click:Connect(function()
+btnWidthMinus.MouseButton1Click:Connect(function()
     State.UIWidth = math.max(300, State.UIWidth - 20)
     MainFrame.Size = UDim2.new(0, State.UIWidth, 0, State.UIHeight)
     MainFrame.Position = UDim2.new(0.5, -State.UIWidth/2, 0.5, -State.UIHeight/2)
-    WidthLabel.Text = "Lebar: " .. State.UIWidth .. "px"
+    lblWidth.Text = "Lebar: " .. State.UIWidth .. "px"
 end)
-
-WidthPlus.MouseButton1Click:Connect(function()
+btnWidthPlus.MouseButton1Click:Connect(function()
     State.UIWidth = math.min(900, State.UIWidth + 20)
     MainFrame.Size = UDim2.new(0, State.UIWidth, 0, State.UIHeight)
     MainFrame.Position = UDim2.new(0.5, -State.UIWidth/2, 0.5, -State.UIHeight/2)
-    WidthLabel.Text = "Lebar: " .. State.UIWidth .. "px"
+    lblWidth.Text = "Lebar: " .. State.UIWidth .. "px"
 end)
 
-HeightMinus.MouseButton1Click:Connect(function()
+btnHeightMinus.MouseButton1Click:Connect(function()
     State.UIHeight = math.max(200, State.UIHeight - 20)
     MainFrame.Size = UDim2.new(0, State.UIWidth, 0, State.UIHeight)
     MainFrame.Position = UDim2.new(0.5, -State.UIWidth/2, 0.5, -State.UIHeight/2)
-    HeightLabel.Text = "Tinggi: " .. State.UIHeight .. "px"
+    lblHeight.Text = "Tinggi: " .. State.UIHeight .. "px"
 end)
-
-HeightPlus.MouseButton1Click:Connect(function()
+btnHeightPlus.MouseButton1Click:Connect(function()
     State.UIHeight = math.min(600, State.UIHeight + 20)
     MainFrame.Size = UDim2.new(0, State.UIWidth, 0, State.UIHeight)
     MainFrame.Position = UDim2.new(0.5, -State.UIWidth/2, 0.5, -State.UIHeight/2)
-    HeightLabel.Text = "Tinggi: " .. State.UIHeight .. "px"
+    lblHeight.Text = "Tinggi: " .. State.UIHeight .. "px"
 end)
 
-TransMinus.MouseButton1Click:Connect(function()
+btnTransMinus.MouseButton1Click:Connect(function()
     State.UITransparency = math.max(0, State.UITransparency - 0.1)
     MainFrame.BackgroundTransparency = State.UITransparency
-    RightPanel.BackgroundTransparency = State.UITransparency
-    TopBar.BackgroundTransparency = State.UITransparency
-    TransLabel.Text = "Transparansi: " .. math.floor(State.UITransparency * 100) .. "%"
+    lblTrans.Text = "Transparansi: " .. math.floor(State.UITransparency * 100) .. "%"
 end)
-
-TransPlus.MouseButton1Click:Connect(function()
+btnTransPlus.MouseButton1Click:Connect(function()
     State.UITransparency = math.min(1, State.UITransparency + 0.1)
     MainFrame.BackgroundTransparency = State.UITransparency
-    RightPanel.BackgroundTransparency = State.UITransparency
-    TopBar.BackgroundTransparency = State.UITransparency
-    TransLabel.Text = "Transparansi: " .. math.floor(State.UITransparency * 100) .. "%"
+    lblTrans.Text = "Transparansi: " .. math.floor(State.UITransparency * 100) .. "%"
 end)
 
 CloseBtn.MouseButton1Click:Connect(function()
@@ -770,7 +820,18 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
-RunService.RenderStepped:Connect(function()
+local frames = 0
+local elapsed = 0
+RunService.RenderStepped:Connect(function(dt)
+    if ScreenGui.Parent then
+        frames += 1
+        elapsed += dt
+        if elapsed >= 0.5 then
+            lblFPS.Text = "FPS: " .. tostring(math.floor(frames / elapsed))
+            frames = 0
+            elapsed = 0
+        end
+    end
     if isSSRActive then
         updateFloorHeight()
         local character = LocalPlayer.Character
