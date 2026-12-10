@@ -492,11 +492,11 @@ ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
 ScrollingFrame.ScrollBarThickness = 2
 ScrollingFrame.ScrollBarImageColor3 = Color3.fromRGB(255, 0, 0)
 ScrollingFrame.Parent = MainFrame
-Instance.new("UIListLayout", ScrollingFrame).Padding = UDim.new(0, 8)
+Instance.new("UIListLayout", ScrollingFrame).Padding = UDim.new(0, 6)
 
 local function createButton(text, order, bgColor)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 34)
+    btn.Size = UDim2.new(1, 0, 0, 32)
     btn.LayoutOrder = order
     btn.BackgroundColor3 = bgColor or Color3.fromRGB(18, 18, 18)
     btn.Text = text:upper()
@@ -535,59 +535,20 @@ local btnHDTex = createButton("11. HD Textures", 11)
 local btnResetTex = createButton("12. Reset Textures", 12)
 local btnResetAll = createButton("13. Reset All Shaders", 13, Color3.fromRGB(150, 30, 30))
 
-local extraFrame = Instance.new("Frame")
-extraFrame.Size = UDim2.new(1, 0, 0, 220)
-extraFrame.LayoutOrder = 14
-extraFrame.BackgroundTransparency = 1
-extraFrame.Parent = ScrollingFrame
+local TerrainGrassBtn = createButton("Terrain 3D Grass: ON", 14)
+local TerrainHDBtn = createButton("Terrain HD (LeafyGrass): OFF", 15)
+local SunRaysBtn = createButton("SunRays: ON", 16)
+local DofBtn = createButton("Depth of Field: OFF", 17)
 
-local TerrainGrassBtn = Instance.new("TextButton")
-TerrainGrassBtn.Size = UDim2.new(1, 0, 0, 30)
-TerrainGrassBtn.Position = UDim2.fromOffset(0, 0)
-TerrainGrassBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-TerrainGrassBtn.Text = "Terrain 3D Grass: ON"
-TerrainGrassBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
-TerrainGrassBtn.TextSize = 11
-TerrainGrassBtn.Font = Enum.Font.GothamSemibold
-TerrainGrassBtn.Parent = extraFrame
-Instance.new("UICorner", TerrainGrassBtn).CornerRadius = UDim.new(0, 5)
-
-local TerrainHDBtn = Instance.new("TextButton")
-TerrainHDBtn.Size = UDim2.new(1, 0, 0, 30)
-TerrainHDBtn.Position = UDim2.fromOffset(0, 36)
-TerrainHDBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-TerrainHDBtn.Text = "Terrain HD (LeafyGrass): OFF"
-TerrainHDBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
-TerrainHDBtn.TextSize = 11
-TerrainHDBtn.Font = Enum.Font.GothamSemibold
-TerrainHDBtn.Parent = extraFrame
-Instance.new("UICorner", TerrainHDBtn).CornerRadius = UDim.new(0, 5)
-
-local SunRaysBtn = Instance.new("TextButton")
-SunRaysBtn.Size = UDim2.new(1, 0, 0, 30)
-SunRaysBtn.Position = UDim2.fromOffset(0, 72)
-SunRaysBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-SunRaysBtn.Text = "SunRays: ON"
-SunRaysBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
-SunRaysBtn.TextSize = 11
-SunRaysBtn.Font = Enum.Font.GothamSemibold
-SunRaysBtn.Parent = extraFrame
-Instance.new("UICorner", SunRaysBtn).CornerRadius = UDim.new(0, 5)
-
-local DofBtn = Instance.new("TextButton")
-DofBtn.Size = UDim2.new(1, 0, 0, 30)
-DofBtn.Position = UDim2.fromOffset(0, 108)
-DofBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-DofBtn.Text = "Depth of Field: OFF"
-DofBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
-DofBtn.TextSize = 11
-DofBtn.Font = Enum.Font.GothamSemibold
-DofBtn.Parent = extraFrame
-Instance.new("UICorner", DofBtn).CornerRadius = UDim.new(0, 5)
+local TimeInputRow = Instance.new("Frame")
+TimeInputRow.Size = UDim2.new(1, 0, 0, 32)
+TimeInputRow.LayoutOrder = 18
+TimeInputRow.BackgroundTransparency = 1
+TimeInputRow.Parent = ScrollingFrame
 
 local TimeInputBox = Instance.new("TextBox")
-TimeInputBox.Size = UDim2.new(0.65, -4, 0, 30)
-TimeInputBox.Position = UDim2.fromOffset(0, 144)
+TimeInputBox.Size = UDim2.new(0.65, -4, 1, 0)
+TimeInputBox.Position = UDim2.new(0, 0, 0, 0)
 TimeInputBox.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
 TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 16.5)"
 TimeInputBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
@@ -596,41 +557,32 @@ TimeInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
 TimeInputBox.TextSize = 11
 TimeInputBox.Font = Enum.Font.Gotham
 TimeInputBox.ClearTextOnFocus = false
-TimeInputBox.Parent = extraFrame
+TimeInputBox.Parent = TimeInputRow
 Instance.new("UICorner", TimeInputBox).CornerRadius = UDim.new(0, 5)
 
 local SetTimeBtn = Instance.new("TextButton")
-SetTimeBtn.Size = UDim2.new(0.35, -2, 0, 30)
-SetTimeBtn.Position = UDim2.new(0.65, 4, 0, 144)
+SetTimeBtn.Size = UDim2.new(0.35, -2, 1, 0)
+SetTimeBtn.Position = UDim2.new(0.65, 4, 0, 0)
 SetTimeBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
 SetTimeBtn.Text = "Set Jam"
 SetTimeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 SetTimeBtn.TextSize = 11
 SetTimeBtn.Font = Enum.Font.GothamBold
-SetTimeBtn.Parent = extraFrame
+SetTimeBtn.Parent = TimeInputRow
 Instance.new("UICorner", SetTimeBtn).CornerRadius = UDim.new(0, 5)
 
-local FPSBtn = Instance.new("TextButton")
-FPSBtn.Size = UDim2.new(1, 0, 0, 30)
-FPSBtn.Position = UDim2.fromOffset(0, 180)
-FPSBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
-FPSBtn.Text = "FPS Cap: Default"
-FPSBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
-FPSBtn.TextSize = 11
-FPSBtn.Font = Enum.Font.GothamSemibold
-FPSBtn.Parent = extraFrame
-Instance.new("UICorner", FPSBtn).CornerRadius = UDim.new(0, 5)
+local FPSBtn = createButton("FPS Cap: Default", 19)
 
 local FPSLabel = Instance.new("TextLabel")
 FPSLabel.Size = UDim2.new(1, 0, 0, 20)
-FPSLabel.Position = UDim2.fromOffset(0, 216)
+FPSLabel.LayoutOrder = 20
 FPSLabel.BackgroundTransparency = 1
 FPSLabel.Text = "FPS: --"
 FPSLabel.TextColor3 = Color3.fromRGB(165, 170, 190)
 FPSLabel.TextSize = 11
 FPSLabel.Font = Enum.Font.Gotham
 FPSLabel.TextXAlignment = Enum.TextXAlignment.Left
-FPSLabel.Parent = extraFrame
+FPSLabel.Parent = ScrollingFrame
 
 local MiniToggle = Instance.new("TextButton")
 MiniToggle.Size = UDim2.fromOffset(115, 32)
@@ -663,7 +615,7 @@ btnResetAll.MouseButton1Click:Connect(function() resetAll() end)
 
 TerrainGrassBtn.MouseButton1Click:Connect(function()
     State.TerrainGrass = not State.TerrainGrass
-    TerrainGrassBtn.Text = "Terrain 3D Grass: " .. (State.TerrainGrass and "ON" or "OFF")
+    TerrainGrassBtn.Text = "Terrain 3D Grass: " .. (State.TerrainGrass and "ON" or "OFF"):upper()
     if terrain then
         terrain.Decoration = State.TerrainGrass
     end
@@ -671,7 +623,7 @@ end)
 
 TerrainHDBtn.MouseButton1Click:Connect(function()
     State.TerrainHD = not State.TerrainHD
-    TerrainHDBtn.Text = "Terrain HD (LeafyGrass): " .. (State.TerrainHD and "ON" or "OFF")
+    TerrainHDBtn.Text = "Terrain HD (LeafyGrass): " .. (State.TerrainHD and "ON" or "OFF"):upper()
     if terrain then
         local region = Region3.new(Vector3.new(-2000, -500, -2000), Vector3.new(2000, 500, 2000))
         if State.TerrainHD then
@@ -684,14 +636,14 @@ end)
 
 SunRaysBtn.MouseButton1Click:Connect(function()
     State.SunRaysEnabled = not State.SunRaysEnabled
-    SunRaysBtn.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF")
+    SunRaysBtn.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF"):upper()
     local sr = Lighting:FindFirstChild("SY_SunRays") or Lighting:FindFirstChild("SY_SR")
     if sr then sr.Enabled = State.SunRaysEnabled end
 end)
 
 DofBtn.MouseButton1Click:Connect(function()
     State.DofEnabled = not State.DofEnabled
-    DofBtn.Text = "Depth of Field: " .. (State.DofEnabled and "ON" or "OFF")
+    DofBtn.Text = "Depth of Field: " .. (State.DofEnabled and "ON" or "OFF"):upper()
     local dof = Lighting:FindFirstChild("SY_DepthOfField") or Lighting:FindFirstChild("SY_DOF")
     if dof then dof.Enabled = State.DofEnabled end
 end)
@@ -717,7 +669,7 @@ FPSBtn.MouseButton1Click:Connect(function()
     State.FPSEnabled = true
     State.FPSCap = cap
     setFPS(cap)
-    FPSBtn.Text = "FPS Cap: " .. (cap == 0 and "Uncapped" or tostring(cap))
+    FPSBtn.Text = "FPS Cap: " .. (cap == 0 and "Uncapped" or tostring(cap)):upper()
 end)
 
 local isMinimized = false
@@ -742,7 +694,7 @@ end)
 
 local dragging, dragInput, dragStart, startPos
 MainFrame.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         dragging = true
         dragStart = input.Position
         startPos = MainFrame.Position
@@ -750,14 +702,14 @@ MainFrame.InputBegan:Connect(function(input)
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - dragStart
         MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
     end
 end)
 
 UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         dragging = false
     end
 end)
