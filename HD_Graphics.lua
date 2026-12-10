@@ -39,6 +39,30 @@ local mirrorY = 0
 local wsConn = nil
 local texConn = nil
 local terrain = Workspace:FindFirstChildOfClass("Terrain")
+local partOriginals = setmetatable({}, { __mode = "k" })
+
+local function rememberPart(part)
+    if part and part:IsA("BasePart") and not partOriginals[part] then
+        partOriginals[part] = {
+            Material = part.Material,
+            Reflectance = part.Reflectance,
+            Color = part.Color,
+        }
+    end
+end
+
+local function restorePartAppearance()
+    for part, original in pairs(partOriginals) do
+        if part and part.Parent then
+            pcall(function()
+                part.Material = original.Material
+                part.Reflectance = original.Reflectance
+                part.Color = original.Color
+            end)
+        end
+        partOriginals[part] = nil
+    end
+end
 
 local function setFPS(cap)
     local f = rawget(_G, "setfpscap") or (type(setfpscap) == "function" and setfpscap)
@@ -111,6 +135,7 @@ local function changeTerrainColor(enable)
     end
     for _, p in ipairs(Workspace:GetDescendants()) do
         if p:IsA("BasePart") and (p.Material == Enum.Material.Grass or p.Material == Enum.Material.LeafyGrass) then
+            rememberPart(p)
             if enable then
                 p.Color = Color3.fromRGB(85, 125, 70)
             else
@@ -123,36 +148,43 @@ end
 local function resetAll()
     cleanSSR()
     if texConn then texConn:Disconnect() texConn = nil end
-    for _, e in ipairs(Lighting:GetChildren()) do
-        if e:IsA("PostEffect") or e:IsA("Atmosphere") or e:IsA("Sky") then e:Destroy() end
+    restorePartAppearance()
+
+    -- Remove only effects created by this script; leave the game's own Lighting effects intact.
+    local ownedNames = {
+        SY_Atmosphere = true, SY_Atmo = true, SY_Bloom = true, SY_CC = true,
+        SY_SR = true, SY_Blur = true, SY_DOF = true, SY_Sky = true,
+    }
+    for _, effect in ipairs(Lighting:GetChildren()) do
+        if ownedNames[effect.Name] then
+            effect:Destroy()
+        end
     end
-    Lighting.ClockTime = 14
-    Lighting.Brightness = 2
-    Lighting.ExposureCompensation = 0
-    Lighting.FogEnd = 100000
-    Lighting.Ambient = Color3.fromRGB(127, 127, 127)
-    Lighting.OutdoorAmbient = Color3.fromRGB(127, 127, 127)
-    Lighting.EnvironmentDiffuseScale = 0
-    Lighting.EnvironmentSpecularScale = 0
-    Lighting.GlobalShadows = orig.Shadow
-    Lighting.ShadowSoftness = orig.Soft
-    Lighting.GeographicLatitude = orig.Lat
-    Lighting.ColorShift_Top = orig.Top
-    Lighting.ColorShift_Bottom = orig.Bot
-    Lighting.Technology = Enum.Technology.ShadowMap
-    for _, p in ipairs(Workspace:GetDescendants()) do
-        if p:IsA("BasePart") and p.Name ~= "Terrain" then p.Reflectance = 0 end
-    end
-    if State.TerrainColor then
-        changeTerrainColor(false)
-        State.TerrainColor = false
-    end
+
+    pcall(function()
+        Lighting.Technology = orig.Tech
+        Lighting.Brightness = orig.Bright
+        Lighting.ExposureCompensation = orig.Expo
+        Lighting.GlobalShadows = orig.Shadow
+        Lighting.ShadowSoftness = orig.Soft
+        Lighting.EnvironmentDiffuseScale = orig.Diff
+        Lighting.EnvironmentSpecularScale = orig.Spec
+        Lighting.GeographicLatitude = orig.Lat
+        Lighting.Ambient = orig.Amb
+        Lighting.OutdoorAmbient = orig.OutAmb
+        Lighting.ColorShift_Top = orig.Top
+        Lighting.ColorShift_Bottom = orig.Bot
+        Lighting.ClockTime = orig.Clock
+    end)
+
+    -- Per-part colors are restored from the snapshot above.
+    State.TerrainColor = false
 end
 
 local Presets = {
-    Realistic = {Brightness=2.45, Exposure=0.06, Shadows=true, ShadowSoftness=0.35, EnvDiffuse=1.0, EnvSpecular=1.0, GeographicLatitude=28, ClockTime=16.2, Ambient=Color3.fromRGB(58,64,76), OutdoorAmbient=Color3.fromRGB(92,104,122), ColorShift_Top=Color3.fromRGB(255,244,224), ColorShift_Bottom=Color3.fromRGB(62,68,78), AtmoDensity=0.31, AtmoOffset=0.22, AtmoGlare=0.32, AtmoHaze=1.15, AtmoColor=Color3.fromRGB(204,218,236), AtmoDecay=Color3.fromRGB(118,138,166), BloomIntensity=0.32, BloomSize=22, BloomThreshold=1.15, Contrast=0.15, Saturation=0.1, TintColor=Color3.fromRGB(255,250,242), SunRaysIntensity=0.06, SunRaysSpread=0.72, DofEnabled=false},
-    UltraHD = {Brightness=3.1, Exposure=0.14, Shadows=true, ShadowSoftness=0.25, EnvDiffuse=1.0, EnvSpecular=1.0, GeographicLatitude=23, ClockTime=16.5, Ambient=Color3.fromRGB(65,70,82), OutdoorAmbient=Color3.fromRGB(100,112,128), ColorShift_Top=Color3.fromRGB(255,248,238), ColorShift_Bottom=Color3.fromRGB(70,74,84), AtmoDensity=0.35, AtmoOffset=0.25, AtmoGlare=0.4, AtmoHaze=1.2, AtmoColor=Color3.fromRGB(199,215,235), AtmoDecay=Color3.fromRGB(106,132,168), BloomIntensity=0.52, BloomSize=24, BloomThreshold=1.05, Contrast=0.2, Saturation=0.2, TintColor=Color3.fromRGB(255,248,238), SunRaysIntensity=0.08, SunRaysSpread=0.65, DofEnabled=false},
-    Cinematic = {Brightness=2.55, Exposure=0.05, Shadows=true, ShadowSoftness=0.42, EnvDiffuse=0.92, EnvSpecular=0.95, GeographicLatitude=18, ClockTime=17.8, Ambient=Color3.fromRGB(54,48,58), OutdoorAmbient=Color3.fromRGB(88,78,92), ColorShift_Top=Color3.fromRGB(255,218,184), ColorShift_Bottom=Color3.fromRGB(58,52,64), AtmoDensity=0.44, AtmoOffset=0.35, AtmoGlare=0.58, AtmoHaze=1.75, AtmoColor=Color3.fromRGB(235,202,178), AtmoDecay=Color3.fromRGB(122,106,138), BloomIntensity=0.72, BloomSize=32, BloomThreshold=0.95, Contrast=0.25, Saturation=0.15, TintColor=Color3.fromRGB(255,226,198), SunRaysIntensity=0.13, SunRaysSpread=0.85, DofEnabled=true}
+    Realistic = {Brightness=2.45, Exposure=0.06, Shadows=true, ShadowSoftness=0.35, EnvDiffuse=1.0, EnvSpecular=1.0, GeographicLatitude=28, ClockTime=16.2, Ambient=Color3.fromRGB(58,64,76), OutdoorAmbient=Color3.fromRGB(92,104,122), ColorShift_Top=Color3.fromRGB(255,244,224), ColorShift_Bottom=Color3.fromRGB(62,68,78), AtmoDensity=0.31, AtmoOffset=0.22, AtmoGlare=0.32, AtmoHaze=1.15, AtmoColor=Color3.fromRGB(204,218,236), AtmoDecay=Color3.fromRGB(118,138,166), BloomIntensity=0.32, BloomSize=22, BloomThreshold=1.15, Contrast=0.12, Saturation=0.06, TintColor=Color3.fromRGB(255,250,242), SunRaysIntensity=0.06, SunRaysSpread=0.72, DofEnabled=false},
+    UltraHD = {Brightness=3.1, Exposure=0.14, Shadows=true, ShadowSoftness=0.25, EnvDiffuse=1.0, EnvSpecular=1.0, GeographicLatitude=23, ClockTime=16.5, Ambient=Color3.fromRGB(65,70,82), OutdoorAmbient=Color3.fromRGB(100,112,128), ColorShift_Top=Color3.fromRGB(255,248,238), ColorShift_Bottom=Color3.fromRGB(70,74,84), AtmoDensity=0.35, AtmoOffset=0.25, AtmoGlare=0.4, AtmoHaze=1.2, AtmoColor=Color3.fromRGB(199,215,235), AtmoDecay=Color3.fromRGB(106,132,168), BloomIntensity=0.52, BloomSize=24, BloomThreshold=1.05, Contrast=0.14, Saturation=0.16, TintColor=Color3.fromRGB(255,248,238), SunRaysIntensity=0.08, SunRaysSpread=0.65, DofEnabled=false},
+    Cinematic = {Brightness=2.55, Exposure=0.05, Shadows=true, ShadowSoftness=0.42, EnvDiffuse=0.92, EnvSpecular=0.95, GeographicLatitude=18, ClockTime=17.8, Ambient=Color3.fromRGB(54,48,58), OutdoorAmbient=Color3.fromRGB(88,78,92), ColorShift_Top=Color3.fromRGB(255,218,184), ColorShift_Bottom=Color3.fromRGB(58,52,64), AtmoDensity=0.44, AtmoOffset=0.35, AtmoGlare=0.58, AtmoHaze=1.75, AtmoColor=Color3.fromRGB(235,202,178), AtmoDecay=Color3.fromRGB(122,106,138), BloomIntensity=0.72, BloomSize=32, BloomThreshold=0.95, Contrast=0.2, Saturation=0.12, TintColor=Color3.fromRGB(255,226,198), SunRaysIntensity=0.13, SunRaysSpread=0.85, DofEnabled=true}
 }
 
 local skyPresets = {
@@ -214,14 +246,14 @@ local function applyRtx(t)
         getOrCreate("BlurEffect", "SY_Blur").Size = 6
         getOrCreate("ColorCorrectionEffect", "SY_CC").Saturation = -0.5
         for _, v in pairs(Workspace:GetDescendants()) do 
-            if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.4 end 
+            if v:IsA("BasePart") and v.Name ~= "Terrain" then rememberPart(v); v.Reflectance = 0.4 end 
         end
     elseif t == "Sunset" then
         Lighting.ClockTime = 17.6
         Lighting.Brightness = 2.5
         Lighting.ExposureCompensation = -0.25
         for _, v in pairs(Workspace:GetDescendants()) do 
-            if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.15 end 
+            if v:IsA("BasePart") and v.Name ~= "Terrain" then rememberPart(v); v.Reflectance = 0.15 end 
         end
         Lighting.EnvironmentDiffuseScale = 0.5
         Lighting.EnvironmentSpecularScale = 1
@@ -237,7 +269,7 @@ local function applyRtx(t)
         Lighting.ClockTime = 17.3
         Lighting.Brightness = 2.4
         for _, v in pairs(Workspace:GetDescendants()) do 
-            if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.12 end 
+            if v:IsA("BasePart") and v.Name ~= "Terrain" then rememberPart(v); v.Reflectance = 0.12 end 
         end
         Lighting.EnvironmentDiffuseScale = 0.5
         Lighting.EnvironmentSpecularScale = 1
@@ -259,6 +291,7 @@ local function applyRtx(t)
     elseif t == "HD" then
         for _, v in pairs(Workspace:GetDescendants()) do
             if v:IsA("BasePart") then
+                rememberPart(v)
                 if v.Material == Enum.Material.Plastic or v.Material == Enum.Material.SmoothPlastic then v.Material = Enum.Material.Concrete
                 elseif v.Material == Enum.Material.Grass then v.Material = Enum.Material.LeafyGrass end
                 v.Reflectance = 0.05
@@ -267,6 +300,7 @@ local function applyRtx(t)
         if texConn then texConn:Disconnect() end
         texConn = Workspace.DescendantAdded:Connect(function(p)
             if p:IsA("BasePart") then
+                rememberPart(p)
                 p.Material = Enum.Material.Concrete
                 p.Reflectance = 0.05
             end
@@ -311,9 +345,9 @@ local function wrapPart(p)
         p.Archivable = oldA
         for _, c in ipairs(cl:GetChildren()) do c:Destroy() end
         cl.Name = "SSR_Reflective_Layer"
-        cl.Material = Enum.Material.SmoothPlastic
+        cl.Material = Enum.Material.Glass
         cl.Reflectance = 1
-        cl.Transparency = 0.9
+        cl.Transparency = 0.95
         cl.CanCollide = false
         cl.CanTouch = false
         cl.CanQuery = false
@@ -330,9 +364,14 @@ local function applySSR(i)
     resetAll()
     isSSR = true
     local pr = skyPresets[i]
-    local s = Lighting:FindFirstChildOfClass("Sky")
+    local s = Lighting:FindFirstChild("SY_Sky")
     if pr.Skybox then
-        if not s then s = Instance.new("Sky") s.Parent = Lighting end
+        if not s or not s:IsA("Sky") then
+            if s then s:Destroy() end
+            s = Instance.new("Sky")
+            s.Name = "SY_Sky"
+            s.Parent = Lighting
+        end
         s.SkyboxBk = pr.Skybox.Bk 
         s.SkyboxDn = pr.Skybox.Dn 
         s.SkyboxFt = pr.Skybox.Ft 
@@ -368,7 +407,7 @@ local function applySSR(i)
         basePart = Instance.new("Part")
         basePart.Name = "RoShade_Glass"
         basePart.Size = Vector3.new(1000, 0.1, 1000)
-        basePart.Material = Enum.Material.SmoothPlastic
+        basePart.Material = Enum.Material.Glass
         basePart.Reflectance = 1
         basePart.Transparency = 0.95
         basePart.Anchored = true
