@@ -1,361 +1,400 @@
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
-local Terrain = Workspace:FindFirstChildOfClass("Terrain")
 
-local GUI_NAME = "SynhHDGraphicsGUI"
+local GUI_NAME = "SYGraphics"
 if PlayerGui:FindFirstChild(GUI_NAME) then
-	PlayerGui[GUI_NAME]:Destroy()
+    PlayerGui[GUI_NAME]:Destroy()
 end
 
-local OriginalLighting = {
-	Technology = Lighting.Technology,
-	Brightness = Lighting.Brightness,
-	ExposureCompensation = Lighting.ExposureCompensation,
-	GlobalShadows = Lighting.GlobalShadows,
-	ShadowSoftness = Lighting.ShadowSoftness,
-	EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
-	EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale,
-	GeographicLatitude = Lighting.GeographicLatitude,
-	Ambient = Lighting.Ambient,
-	OutdoorAmbient = Lighting.OutdoorAmbient,
-	ColorShift_Top = Lighting.ColorShift_Top,
-	ColorShift_Bottom = Lighting.ColorShift_Bottom,
-	ClockTime = Lighting.ClockTime
-}
-
-local OriginalTerrainDecoration = nil
-if Terrain then
-	pcall(function()
-		OriginalTerrainDecoration = Terrain.Decoration
-	end)
-end
-
-local function getOrCreate(parent, className, name)
-	local obj = parent:FindFirstChild(name)
-	if not obj or not obj:IsA(className) then
-		if obj then obj:Destroy() end
-		local created = Instance.new(className)
-		created.Name = name
-		created.Parent = parent
-		obj = created
-	end
-	return obj
-end
-
-local Atmosphere = getOrCreate(Lighting, "Atmosphere", "HD_Atmosphere")
-local Bloom = getOrCreate(Lighting, "BloomEffect", "HD_Bloom")
-local ColorCorrection = getOrCreate(Lighting, "ColorCorrectionEffect", "HD_ColorCorrection")
-local SunRays = getOrCreate(Lighting, "SunRaysEffect", "HD_SunRays")
-local DepthOfField = getOrCreate(Lighting, "DepthOfFieldEffect", "HD_DepthOfField")
-
-local Presets = {
-	RealisticDetail = {
-		Brightness = 2.45,
-		Exposure = 0.06,
-		Shadows = true,
-		ShadowSoftness = 0.24,
-		EnvDiffuse = 1.0,
-		EnvSpecular = 1.0,
-		GeographicLatitude = 28,
-		ClockTime = 16.2,
-		Ambient = Color3.fromRGB(60, 66, 78),
-		OutdoorAmbient = Color3.fromRGB(96, 108, 126),
-		ColorShift_Top = Color3.fromRGB(255, 245, 226),
-		ColorShift_Bottom = Color3.fromRGB(62, 68, 78),
-
-		AtmoDensity = 0.12,
-		AtmoOffset = 0.10,
-		AtmoGlare = 0.14,
-		AtmoHaze = 0.35,
-		AtmoColor = Color3.fromRGB(196, 214, 236),
-		AtmoDecay = Color3.fromRGB(110, 134, 166),
-
-		BloomIntensity = 0.28,
-		BloomSize = 20,
-		BloomThreshold = 1.18,
-		Contrast = 0.15,
-		Saturation = 0.08,
-		TintColor = Color3.fromRGB(255, 251, 245),
-		SunRaysIntensity = 0.05,
-		SunRaysSpread = 0.68,
-		DofEnabled = false
-	},
-	UltraHD = {
-		Brightness = 3.05,
-		Exposure = 0.13,
-		Shadows = true,
-		ShadowSoftness = 0.18,
-		EnvDiffuse = 1.0,
-		EnvSpecular = 1.0,
-		GeographicLatitude = 23,
-		ClockTime = 16.5,
-		Ambient = Color3.fromRGB(66, 72, 84),
-		OutdoorAmbient = Color3.fromRGB(102, 114, 130),
-		ColorShift_Top = Color3.fromRGB(255, 248, 238),
-		ColorShift_Bottom = Color3.fromRGB(70, 74, 84),
-
-		AtmoDensity = 0.13,
-		AtmoOffset = 0.12,
-		AtmoGlare = 0.16,
-		AtmoHaze = 0.38,
-		AtmoColor = Color3.fromRGB(190, 212, 236),
-		AtmoDecay = Color3.fromRGB(100, 128, 166),
-
-		BloomIntensity = 0.44,
-		BloomSize = 22,
-		BloomThreshold = 1.08,
-		Contrast = 0.17,
-		Saturation = 0.14,
-		TintColor = Color3.fromRGB(255, 250, 244),
-		SunRaysIntensity = 0.07,
-		SunRaysSpread = 0.62,
-		DofEnabled = false
-	},
-	Cinematic = {
-		Brightness = 2.55,
-		Exposure = 0.05,
-		Shadows = true,
-		ShadowSoftness = 0.28,
-		EnvDiffuse = 0.96,
-		EnvSpecular = 1.0,
-		GeographicLatitude = 18,
-		ClockTime = 17.8,
-		Ambient = Color3.fromRGB(56, 50, 60),
-		OutdoorAmbient = Color3.fromRGB(90, 80, 94),
-		ColorShift_Top = Color3.fromRGB(255, 222, 190),
-		ColorShift_Bottom = Color3.fromRGB(58, 52, 64),
-
-		AtmoDensity = 0.16,
-		AtmoOffset = 0.14,
-		AtmoGlare = 0.22,
-		AtmoHaze = 0.52,
-		AtmoColor = Color3.fromRGB(232, 204, 182),
-		AtmoDecay = Color3.fromRGB(118, 104, 136),
-
-		BloomIntensity = 0.58,
-		BloomSize = 26,
-		BloomThreshold = 0.98,
-		Contrast = 0.19,
-		Saturation = 0.11,
-		TintColor = Color3.fromRGB(255, 232, 208),
-		SunRaysIntensity = 0.10,
-		SunRaysSpread = 0.78,
-		DofEnabled = false
-	}
+local originalLighting = {
+    Technology = Lighting.Technology, Brightness = Lighting.Brightness, ExposureCompensation = Lighting.ExposureCompensation,
+    GlobalShadows = Lighting.GlobalShadows, ShadowSoftness = Lighting.ShadowSoftness, EnvironmentDiffuseScale = Lighting.EnvironmentDiffuseScale,
+    EnvironmentSpecularScale = Lighting.EnvironmentSpecularScale, GeographicLatitude = Lighting.GeographicLatitude, Ambient = Lighting.Ambient,
+    OutdoorAmbient = Lighting.OutdoorAmbient, ColorShift_Top = Lighting.ColorShift_Top, ColorShift_Bottom = Lighting.ColorShift_Bottom, ClockTime = Lighting.ClockTime
 }
 
 local State = {
-	HDEnabled = false,
-	ActivePreset = "RealisticDetail",
-	GrassEnabled = true,
-	SunRaysEnabled = true,
-	DofEnabled = false,
-	FPSEnabled = false,
-	FPSCap = 120,
-	ClockTime = 16.2,
-	CustomClockTime = nil,
-
-	UIScale = 1.0,
-	UIWidth = 320,
-	UIHeight = 545,
-	UITransparency = 0.0,
-	UIPosX = 24,
-	UIPosY = 24
+    HDEnabled = false, ActivePreset = "RealisticDetail", SunRaysEnabled = true, DofEnabled = false,
+    FPSEnabled = false, FPSCap = 120, ClockTime = 16.2, CustomClockTime = nil, TerrainHD = false, TerrainGrass = true
 }
 
-local function updateTerrainGrass()
-	if not Terrain then return end
-	if State.HDEnabled then
-		pcall(function()
-			Terrain.Decoration = State.GrassEnabled
-		end)
-	elseif OriginalTerrainDecoration ~= nil then
-		pcall(function()
-			Terrain.Decoration = OriginalTerrainDecoration
-		end)
-	end
-end
+local isSSRActive = false
+local currentPresetIndex = 1
+local wrappedParts = {}
+local basePart = nil
+local mirrorY = 0
+local workspaceConnection = nil
+local textureConnection = nil
+local terrain = Workspace:FindFirstChildOfClass("Terrain")
 
 local function setFPS(cap)
-	local fn = rawget(_G, "setfpscap") or (type(setfpscap) == "function" and setfpscap)
-	if type(fn) == "function" then
-		pcall(fn, cap)
-	end
+    local fn = rawget(_G, "setfpscap") or (type(setfpscap) == "function" and setfpscap)
+    if type(fn) == "function" then pcall(fn, cap) end
 end
 
 local function parseClockInput(text)
-	if type(text) ~= "string" then return nil end
-	local trimmed = text:match("^%s*(.-)%s*$")
-	if trimmed == "" then return nil end
-
-	local hhStr, mmStr = trimmed:match("^(%d%d?):(%d%d?)$")
-	if hhStr and mmStr then
-		local hh = tonumber(hhStr)
-		local mm = tonumber(mmStr)
-		if hh and mm and hh >= 0 and hh <= 24 and mm >= 0 and mm < 60 then
-			if hh == 24 and mm > 0 then
-				return nil
-			end
-			return hh + (mm / 60)
-		end
-		return nil
-	end
-
-	local num = tonumber(trimmed)
-	if num and num >= 0 and num <= 24 then
-		return num
-	end
-
-	return nil
+    if type(text) ~= "string" then return nil end
+    local trimmed = text:match("^%s*(.-)%s*$")
+    if trimmed == "" then return nil end
+    local hhStr, mmStr = trimmed:match("^(%d%d?):(%d%d?)$")
+    if hhStr and mmStr then
+        local hh, mm = tonumber(hhStr), tonumber(mmStr)
+        if hh and mm and hh >= 0 and hh <= 24 and mm >= 0 and mm < 60 then
+            if hh == 24 and mm > 0 then return nil end
+            return hh + (mm / 60)
+        end
+        return nil
+    end
+    local num = tonumber(trimmed)
+    if num and num >= 0 and num <= 24 then return num end
+    return nil
 end
 
 local function formatClock(t)
-	local hh = math.floor(t) % 24
-	local mm = math.floor((t - math.floor(t)) * 60)
-	return string.format("%02d:%02d", hh, mm)
+    local hh = math.floor(t) % 24
+    local mm = math.floor((t - math.floor(t)) * 60)
+    return string.format("%02d:%02d", hh, mm)
 end
 
-local function isNightTime(clockValue)
-	local h = clockValue % 24
-	return h >= 19.0 or h < 5.0
+local function getOrCreate(className, name)
+    local obj = Lighting:FindFirstChild(name)
+    if not obj or not obj:IsA(className) then
+        if obj then obj:Destroy() end
+        obj = Instance.new(className)
+        obj.Name = name
+        obj.Parent = Lighting
+    end
+    return obj
 end
 
-local function applyRealisticLighting(cfg)
-	local night = isNightTime(State.ClockTime)
-
-	local brightness = cfg.Brightness
-	local exposure = cfg.Exposure
-	local ambient = cfg.Ambient
-	local outdoorAmbient = cfg.OutdoorAmbient
-	local shiftTop = cfg.ColorShift_Top
-	local shiftBottom = cfg.ColorShift_Bottom
-	local atmoDensity = cfg.AtmoDensity
-	local atmoHaze = cfg.AtmoHaze
-	local atmoGlare = cfg.AtmoGlare
-	local atmoColor = cfg.AtmoColor or Color3.fromRGB(196, 214, 236)
-	local atmoDecay = cfg.AtmoDecay or Color3.fromRGB(110, 134, 166)
-	local bloomIntensity = cfg.BloomIntensity
-	local bloomThreshold = cfg.BloomThreshold
-	local contrast = cfg.Contrast
-	local saturation = cfg.Saturation
-	local tintColor = cfg.TintColor
-
-	if night then
-		brightness = 2.25
-		exposure = 0.08
-		ambient = Color3.fromRGB(46, 52, 70)
-		outdoorAmbient = Color3.fromRGB(68, 78, 102)
-		shiftTop = Color3.fromRGB(185, 206, 242)
-		shiftBottom = Color3.fromRGB(40, 46, 62)
-		atmoDensity = 0.11
-		atmoHaze = 0.30
-		atmoGlare = 0.10
-		atmoColor = Color3.fromRGB(98, 122, 162)
-		atmoDecay = Color3.fromRGB(46, 60, 88)
-		bloomIntensity = math.max(0.42, cfg.BloomIntensity * 1.1)
-		bloomThreshold = 1.00
-		contrast = math.max(0.16, cfg.Contrast + 0.02)
-		saturation = math.max(0.09, cfg.Saturation + 0.01)
-		tintColor = Color3.fromRGB(240, 248, 255)
-	end
-
-	pcall(function()
-		Lighting.GlobalShadows = cfg.Shadows
-		Lighting.Brightness = brightness
-		Lighting.ExposureCompensation = exposure
-		Lighting.EnvironmentDiffuseScale = cfg.EnvDiffuse
-		Lighting.EnvironmentSpecularScale = cfg.EnvSpecular
-		Lighting.ClockTime = State.ClockTime
-
-		if cfg.GeographicLatitude then
-			Lighting.GeographicLatitude = cfg.GeographicLatitude
-		end
-		if ambient then
-			Lighting.Ambient = ambient
-		end
-		if outdoorAmbient then
-			Lighting.OutdoorAmbient = outdoorAmbient
-		end
-		if shiftTop then
-			Lighting.ColorShift_Top = shiftTop
-		end
-		if shiftBottom then
-			Lighting.ColorShift_Bottom = shiftBottom
-		end
-		if typeof(Lighting.ShadowSoftness) == "number" and cfg.ShadowSoftness then
-			Lighting.ShadowSoftness = cfg.ShadowSoftness
-		end
-	end)
-
-	pcall(function()
-		Atmosphere.Density = atmoDensity
-		Atmosphere.Offset = cfg.AtmoOffset
-		Atmosphere.Glare = atmoGlare
-		Atmosphere.Haze = atmoHaze
-		Atmosphere.Color = atmoColor
-		Atmosphere.Decay = atmoDecay
-	end)
-
-	pcall(function()
-		Bloom.Enabled = true
-		Bloom.Intensity = bloomIntensity
-		Bloom.Size = cfg.BloomSize
-		Bloom.Threshold = bloomThreshold
-	end)
-
-	pcall(function()
-		ColorCorrection.Enabled = true
-		ColorCorrection.Contrast = contrast
-		ColorCorrection.Saturation = saturation
-		ColorCorrection.TintColor = tintColor
-	end)
-
-	pcall(function()
-		SunRays.Enabled = State.SunRaysEnabled and (not night)
-		SunRays.Intensity = cfg.SunRaysIntensity
-		SunRays.Spread = cfg.SunRaysSpread
-	end)
-
-	pcall(function()
-		DepthOfField.Enabled = State.DofEnabled
-		DepthOfField.FocusDistance = 40
-		DepthOfField.InFocusRadius = 28
-		DepthOfField.NearIntensity = 0.18
-		DepthOfField.FarIntensity = 0.35
-	end)
-
-	updateTerrainGrass()
+local function cleanSSR()
+    isSSRActive = false
+    for part, clone in pairs(wrappedParts) do
+        pcall(function() if clone then clone:Destroy() end end)
+    end
+    table.clear(wrappedParts)
+    for _, item in ipairs(Workspace:GetChildren()) do
+        if item.Name == "RoShade_Base" or item.Name == "RoShade_Glass" or item.Name == "Physical_Mirror_Folder" or item.Name == "Global_SSR_Mirror_Plane" then
+            pcall(function() item:Destroy() end)
+        end
+    end
+    for _, part in ipairs(Workspace:GetDescendants()) do
+        if part.Name == "SSR_Reflective_Layer" then pcall(function() part:Destroy() end) end
+    end
+    if basePart then basePart:Destroy() basePart = nil end
+    if workspaceConnection then workspaceConnection:Disconnect() workspaceConnection = nil end
 end
 
-local function disableHD()
-	State.HDEnabled = false
-	pcall(function()
-		Lighting.Brightness = OriginalLighting.Brightness
-		Lighting.ExposureCompensation = OriginalLighting.ExposureCompensation
-		Lighting.GlobalShadows = OriginalLighting.GlobalShadows
-		Lighting.EnvironmentDiffuseScale = OriginalLighting.EnvironmentDiffuseScale
-		Lighting.EnvironmentSpecularScale = OriginalLighting.EnvironmentSpecularScale
-		Lighting.GeographicLatitude = OriginalLighting.GeographicLatitude
-		Lighting.Ambient = OriginalLighting.Ambient
-		Lighting.OutdoorAmbient = OriginalLighting.OutdoorAmbient
-		Lighting.ColorShift_Top = OriginalLighting.ColorShift_Top
-		Lighting.ColorShift_Bottom = OriginalLighting.ColorShift_Bottom
-		Lighting.ClockTime = OriginalLighting.ClockTime
-		if typeof(OriginalLighting.ShadowSoftness) == "number" then
-			Lighting.ShadowSoftness = OriginalLighting.ShadowSoftness
-		end
-	end)
-	Atmosphere.Density = 0
-	Bloom.Enabled = false
-	ColorCorrection.Enabled = false
-	SunRays.Enabled = false
-	DepthOfField.Enabled = false
-	updateTerrainGrass()
+local function resetAll()
+    State.HDEnabled = false
+    cleanSSR()
+    if textureConnection then textureConnection:Disconnect() textureConnection = nil end
+    for _, effect in ipairs(Lighting:GetChildren()) do
+        if effect:IsA("PostEffect") or effect:IsA("Atmosphere") or effect:IsA("Sky") then effect:Destroy() end
+    end
+    Lighting.ClockTime = 14
+    Lighting.Brightness = 2
+    Lighting.ExposureCompensation = 0
+    Lighting.FogEnd = 100000
+    Lighting.Ambient = Color3.fromRGB(127, 127, 127)
+    Lighting.OutdoorAmbient = Color3.fromRGB(127, 127, 127)
+    Lighting.EnvironmentDiffuseScale = 0
+    Lighting.EnvironmentSpecularScale = 0
+    Lighting.GlobalShadows = originalLighting.GlobalShadows
+    Lighting.ShadowSoftness = originalLighting.ShadowSoftness
+    Lighting.GeographicLatitude = originalLighting.GeographicLatitude
+    Lighting.ColorShift_Top = originalLighting.ColorShift_Top
+    Lighting.ColorShift_Bottom = originalLighting.ColorShift_Bottom
+    Lighting.Technology = Enum.Technology.ShadowMap
+    for _, part in ipairs(Workspace:GetDescendants()) do
+        if part:IsA("BasePart") and part.Name ~= "Terrain" then
+            part.Reflectance = 0
+        end
+    end
+end
+
+local Presets = {
+    RealisticDetail = {
+        Brightness = 2.45, Exposure = 0.06, Shadows = true, ShadowSoftness = 0.35, EnvDiffuse = 1.0, EnvSpecular = 1.0,
+        GeographicLatitude = 28, ClockTime = 16.2, Ambient = Color3.fromRGB(58, 64, 76), OutdoorAmbient = Color3.fromRGB(92, 104, 122),
+        ColorShift_Top = Color3.fromRGB(255, 244, 224), ColorShift_Bottom = Color3.fromRGB(62, 68, 78), AtmoDensity = 0.31, AtmoOffset = 0.22,
+        AtmoGlare = 0.32, AtmoHaze = 1.15, AtmoColor = Color3.fromRGB(204, 218, 236), AtmoDecay = Color3.fromRGB(118, 138, 166),
+        BloomIntensity = 0.32, BloomSize = 22, BloomThreshold = 1.15, Contrast = 0.12, Saturation = 0.06, TintColor = Color3.fromRGB(255, 250, 242),
+        SunRaysIntensity = 0.06, SunRaysSpread = 0.72, DofEnabled = false
+    },
+    UltraHD = {
+        Brightness = 3.1, Exposure = 0.14, Shadows = true, ShadowSoftness = 0.25, EnvDiffuse = 1.0, EnvSpecular = 1.0,
+        GeographicLatitude = 23, ClockTime = 16.5, Ambient = Color3.fromRGB(65, 70, 82), OutdoorAmbient = Color3.fromRGB(100, 112, 128),
+        ColorShift_Top = Color3.fromRGB(255, 248, 238), ColorShift_Bottom = Color3.fromRGB(70, 74, 84), AtmoDensity = 0.35, AtmoOffset = 0.25,
+        AtmoGlare = 0.4, AtmoHaze = 1.2, AtmoColor = Color3.fromRGB(199, 215, 235), AtmoDecay = Color3.fromRGB(106, 132, 168),
+        BloomIntensity = 0.52, BloomSize = 24, BloomThreshold = 1.05, Contrast = 0.14, Saturation = 0.16, TintColor = Color3.fromRGB(255, 248, 238),
+        SunRaysIntensity = 0.08, SunRaysSpread = 0.65, DofEnabled = false
+    },
+    Cinematic = {
+        Brightness = 2.55, Exposure = 0.05, Shadows = true, ShadowSoftness = 0.42, EnvDiffuse = 0.92, EnvSpecular = 0.95,
+        GeographicLatitude = 18, ClockTime = 17.8, Ambient = Color3.fromRGB(54, 48, 58), OutdoorAmbient = Color3.fromRGB(88, 78, 92),
+        ColorShift_Top = Color3.fromRGB(255, 218, 184), ColorShift_Bottom = Color3.fromRGB(58, 52, 64), AtmoDensity = 0.44, AtmoOffset = 0.35,
+        AtmoGlare = 0.58, AtmoHaze = 1.75, AtmoColor = Color3.fromRGB(235, 202, 178), AtmoDecay = Color3.fromRGB(122, 106, 138),
+        BloomIntensity = 0.72, BloomSize = 32, BloomThreshold = 0.95, Contrast = 0.2, Saturation = 0.12, TintColor = Color3.fromRGB(255, 226, 198),
+        SunRaysIntensity = 0.13, SunRaysSpread = 0.85, DofEnabled = true
+    }
+}
+
+local skyPresets = {
+    { Name = "Golden Sunset SSR", Time = 17.7, Exposure = 0.55, Ambient = Color3.fromRGB(30, 20, 15), OutdoorAmbient = Color3.fromRGB(40, 25, 20),
+      Skybox = { Bk = "rbxassetid://171560994", Dn = "rbxassetid://171561019", Ft = "rbxassetid://171560968", Lf = "rbxassetid://171561065", Rt = "rbxassetid://171561026", Up = "rbxassetid://171561009" } },
+    { Name = "Bright Daylight SSR", Time = 13.0, Exposure = 0.35, Ambient = Color3.fromRGB(140, 140, 140), OutdoorAmbient = Color3.fromRGB(220, 220, 220), Skybox = nil },
+    { Name = "Purple Nebula SSR", Time = 0, Exposure = 0.7, Ambient = Color3.fromRGB(20, 10, 25), OutdoorAmbient = Color3.fromRGB(25, 15, 35),
+      Skybox = { Bk = "rbxassetid://171410628", Dn = "rbxassetid://171410649", Ft = "rbxassetid://171410620", Lf = "rbxassetid://171410666", Rt = "rbxassetid://171410657", Up = "rbxassetid://171410636" } },
+    { Name = "Cyberpunk Red SSR", Time = 18.0, Exposure = 0.6, Ambient = Color3.fromRGB(35, 10, 15), OutdoorAmbient = Color3.fromRGB(45, 15, 20),
+      Skybox = { Bk = "rbxassetid://12064107", Dn = "rbxassetid://12064107", Ft = "rbxassetid://12064107", Lf = "rbxassetid://12064107", Rt = "rbxassetid://12064107", Up = "rbxassetid://12064107" } }
+}
+
+local function applySynhPreset(cfg)
+    resetAll()
+    State.HDEnabled = true
+    local Atmosphere = getOrCreate("Atmosphere", "SY_Atmosphere")
+    local Bloom = getOrCreate("BloomEffect", "SY_Bloom")
+    local ColorCorrection = getOrCreate("ColorCorrectionEffect", "SY_ColorCorrection")
+    local SunRays = getOrCreate("SunRaysEffect", "SY_SunRays")
+    local DepthOfField = getOrCreate("DepthOfFieldEffect", "SY_DepthOfField")
+
+    Lighting.GlobalShadows = cfg.Shadows
+    Lighting.Brightness = cfg.Brightness
+    Lighting.ExposureCompensation = cfg.Exposure
+    Lighting.EnvironmentDiffuseScale = cfg.EnvDiffuse
+    Lighting.EnvironmentSpecularScale = cfg.EnvSpecular
+    Lighting.ClockTime = State.CustomClockTime or cfg.ClockTime
+    Lighting.GeographicLatitude = cfg.GeographicLatitude
+    Lighting.Ambient = cfg.Ambient
+    Lighting.OutdoorAmbient = cfg.OutdoorAmbient
+    Lighting.ColorShift_Top = cfg.ColorShift_Top
+    Lighting.ColorShift_Bottom = cfg.ColorShift_Bottom
+    Lighting.ShadowSoftness = cfg.ShadowSoftness
+
+    Atmosphere.Density = cfg.AtmoDensity
+    Atmosphere.Offset = cfg.AtmoOffset
+    Atmosphere.Glare = cfg.AtmoGlare
+    Atmosphere.Haze = cfg.AtmoHaze
+    Atmosphere.Color = cfg.AtmoColor
+    Atmosphere.Decay = cfg.AtmoDecay
+
+    Bloom.Intensity = cfg.BloomIntensity
+    Bloom.Size = cfg.BloomSize
+    Bloom.Threshold = cfg.BloomThreshold
+    ColorCorrection.Contrast = cfg.Contrast
+    ColorCorrection.Saturation = cfg.Saturation
+    ColorCorrection.TintColor = cfg.TintColor
+    SunRays.Intensity = cfg.SunRaysIntensity
+    SunRays.Spread = cfg.SunRaysSpread
+    SunRays.Enabled = State.SunRaysEnabled
+    DepthOfField.Enabled = State.DofEnabled
+    DepthOfField.FocusDistance = 40
+    DepthOfField.InFocusRadius = 28
+    DepthOfField.NearIntensity = 0.18
+    DepthOfField.FarIntensity = 0.35
+end
+
+local function applyRtxPreset(type)
+    resetAll()
+    State.HDEnabled = true
+    if type == "CyberRain" then
+        Lighting.ClockTime = 14
+        Lighting.Brightness = 0.8
+        local atmo = getOrCreate("Atmosphere", "SY_Atmo")
+        atmo.Density = 0.65 atmo.Haze = 4
+        getOrCreate("BlurEffect", "SY_Blur").Size = 6
+        getOrCreate("ColorCorrectionEffect", "SY_CC").Saturation = -0.5
+        for _, v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.4 end
+        end
+    elseif type == "SoftSunset" then
+        Lighting.ClockTime = 17.6
+        Lighting.Brightness = 2.5
+        Lighting.ExposureCompensation = -0.25
+        for _, v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.15 end
+        end
+        Lighting.EnvironmentDiffuseScale = 0.5
+        Lighting.EnvironmentSpecularScale = 1
+        local atmo = getOrCreate("Atmosphere", "SY_Atmo")
+        atmo.Density = 0.35 atmo.Color = Color3.fromRGB(255, 110, 40)
+        getOrCreate("BlurEffect", "SY_Blur").Size = 4
+        local cc = getOrCreate("ColorCorrectionEffect", "SY_CC")
+        cc.Saturation = 0.6 cc.TintColor = Color3.fromRGB(255, 210, 170)
+        getOrCreate("SunRaysEffect", "SY_SR").Intensity = 0.3
+    elseif type == "Basic" then
+        Lighting.ClockTime = 17.3
+        Lighting.Brightness = 2.4
+        for _, v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") and v.Name ~= "Terrain" then v.Reflectance = 0.12 end
+        end
+        Lighting.EnvironmentDiffuseScale = 0.5
+        Lighting.EnvironmentSpecularScale = 1
+        Lighting.OutdoorAmbient = Color3.fromRGB(125, 135, 145)
+        local atmo = getOrCreate("Atmosphere", "SY_Atmo")
+        atmo.Density = 0.25 atmo.Color = Color3.fromRGB(255, 170, 90) atmo.Decay = Color3.fromRGB(160, 190, 220)
+        local cc = getOrCreate("ColorCorrectionEffect", "SY_CC")
+        cc.TintColor = Color3.fromRGB(235, 242, 255) cc.Saturation = 0.1 cc.Contrast = 0.2
+        local sr = getOrCreate("SunRaysEffect", "SY_SR")
+        sr.Intensity = 0.45 sr.Spread = 0.6
+        local bl = getOrCreate("BloomEffect", "SY_Bloom")
+        bl.Intensity = 0.4 bl.Size = 15
+    elseif type == "HDTextures" then
+        for _, v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                if v.Material == Enum.Material.Plastic or v.Material == Enum.Material.SmoothPlastic then v.Material = Enum.Material.Concrete
+                elseif v.Material == Enum.Material.Grass then v.Material = Enum.Material.LeafyGrass end
+                v.Reflectance = 0.05
+            end
+        end
+        if textureConnection then textureConnection:Disconnect() end
+        textureConnection = Workspace.DescendantAdded:Connect(function(part)
+            if part:IsA("BasePart") then
+                part.Material = Enum.Material.Concrete
+                part.Reflectance = 0.05
+            end
+        end)
+    elseif type == "ResetTextures" then
+        for _, v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") then
+                v.Material = Enum.Material.SmoothPlastic
+                v.Reflectance = 0
+            end
+        end
+    end
+end
+
+local function updateFloorHeight()
+    local character = LocalPlayer.Character
+    if not character then return end
+    local root = character:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    local raycastParams = RaycastParams.new()
+    raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+    raycastParams.FilterDescendantsInstances = {character, Workspace:FindFirstChild("RoShade_Glass")}
+    local result = Workspace:Raycast(root.Position, Vector3.new(0, -150, 0), raycastParams)
+    if result then
+        mirrorY = result.Position.Y
+        if basePart then
+            if math.abs(root.Position.Y - mirrorY) > 35 then basePart.Transparency = 1 else basePart.Transparency = 5 end
+        end
+    else
+        if basePart then basePart.Transparency = 1 end
+    end
+end
+
+local function isCharacterPart(part)
+    local parent = part.Parent
+    while parent and parent ~= Workspace do
+        if parent:IsA("Model") then
+            if parent:FindFirstChildOfClass("Humanoid") or Players:GetPlayerFromCharacter(parent) or Players:FindFirstChild(parent.Name) then return true end
+        end
+        parent = parent.Parent
+    end
+    return false
+end
+
+local function wrapPart(part)
+    if not part:IsA("BasePart") or part.Transparency >= 1 or part.Name == "RoShade_Glass" or part.Name == "SSR_Reflective_Layer" or part:FindFirstChild("SSR_Reflective_Layer") or part.Name == "Terrain" or isCharacterPart(part) then return end
+    pcall(function()
+        local oldArchivable = part.Archivable
+        part.Archivable = true
+        local clone = part:Clone()
+        part.Archivable = oldArchivable
+        for _, child in ipairs(clone:GetChildren()) do child:Destroy() end
+        clone.Name = "SSR_Reflective_Layer"
+        clone.Material = Enum.Material.Glass
+        clone.Transparency = 4
+        clone.CanCollide = false
+        clone.CanTouch = false
+        clone.CanQuery = false
+        clone.CastShadow = false
+        if clone:IsA("MeshPart") then clone.TextureID = "" end
+        clone.Size = part.Size + Vector3.new(0.015, 0.015, 0.015)
+        clone.CFrame = part.CFrame
+        local hl = Instance.new("Highlight")
+        hl.FillTransparency = 1 hl.OutlineTransparency = 1 hl.Parent = clone
+        clone.Parent = part
+        wrappedParts[part] = clone
+    end)
+end
+
+local function applySSRPreset(index)
+    resetAll()
+    isSSRActive = true
+    State.HDEnabled = true
+    currentPresetIndex = index
+    local preset = skyPresets[index]
+    local sky = Lighting:FindFirstChildOfClass("Sky")
+    if preset.Skybox then
+        if not sky then sky = Instance.new("Sky") sky.Parent = Lighting end
+        sky.SkyboxBk = preset.Skybox.Bk sky.SkyboxDn = preset.Skybox.Dn sky.SkyboxFt = preset.Skybox.Ft
+        sky.SkyboxLf = preset.Skybox.Lf sky.SkyboxRt = preset.Skybox.Rt sky.SkyboxUp = preset.Skybox.Up
+    else
+        if sky then sky:Destroy() end
+    end
+    Lighting.ClockTime = preset.Time
+    Lighting.ExposureCompensation = preset.Exposure
+    Lighting.Ambient = preset.Ambient
+    Lighting.OutdoorAmbient = preset.OutdoorAmbient
+    Lighting.GlobalShadows = true
+    local isDay = preset.Name:find("Daylight")
+    local bloom = getOrCreate("BloomEffect", "SY_Bloom")
+    bloom.Intensity = isDay and 0.5 or 1.3 bloom.Size = isDay and 15 or 26 bloom.Threshold = 0.8
+    local cc = getOrCreate("ColorCorrectionEffect", "SY_CC")
+    cc.Contrast = isDay and 0.12 or 0.22 cc.Saturation = isDay and 0.15 or 0.25 cc.TintColor = Color3.fromRGB(255, 255, 255)
+    local sunRays = getOrCreate("SunRaysEffect", "SY_SR")
+    sunRays.Intensity = isDay and 0.1 or 0.25 sunRays.Spread = 0.75
+    local dof = getOrCreate("DepthOfFieldEffect", "SY_DOF")
+    dof.FarIntensity = 0.15 dof.FocusDistance = 35 dof.InFocusRadius = 25 dof.NearIntensity = 0
+    if not basePart or not basePart.Parent then
+        basePart = Instance.new("Part")
+        basePart.Name = "RoShade_Glass"
+        basePart.Size = Vector3.new(1000, 0.1, 1000)
+        basePart.Material = Enum.Material.Glass
+        basePart.Transparency = 5
+        basePart.Anchored = true
+        basePart.CanCollide = false
+        basePart.CanTouch = false
+        basePart.CanQuery = false
+        basePart.CastShadow = false
+        local hl = Instance.new("Highlight") hl.FillTransparency = 1 hl.OutlineTransparency = 1 hl.Parent = basePart
+        basePart.Parent = Workspace
+    end
+    task.spawn(function()
+        while isSSRActive do
+            task.wait(1.5)
+            local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if root then
+                for part, clone in pairs(wrappedParts) do
+                    if part and part.Parent then
+                        if (part.Position - root.Position).Magnitude > 60 then pcall(function() clone:Destroy() end) wrappedParts[part] = nil end
+                    else wrappedParts[part] = nil end
+                end
+                local count = 0
+                for _, descendant in ipairs(Workspace:GetDescendants()) do
+                    if not isSSRActive then break end
+                    if descendant:IsA("BasePart") then
+                        if (descendant.Position - root.Position).Magnitude <= 55 then wrapPart(descendant) end
+                    end
+                    count = count + 1
+                    if count % 150 == 0 then task.wait() end
+                end
+            end
+        end
+    end)
+    workspaceConnection = Workspace.DescendantAdded:Connect(function(part)
+        if not isSSRActive then return end
+        task.wait(0.5) pcall(function() wrapPart(part) end)
+    end)
 end
 
 local ScreenGui = Instance.new("ScreenGui")
@@ -364,830 +403,393 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = PlayerGui
 
+local RainFrame = Instance.new("Frame")
+RainFrame.Size = UDim2.new(1, 0, 1, 0)
+RainFrame.BackgroundTransparency = 1
+RainFrame.Parent = ScreenGui
+
+local OverlayFrame = Instance.new("Frame")
+OverlayFrame.Size = UDim2.new(1, 0, 1, 0)
+OverlayFrame.BackgroundTransparency = 1
+OverlayFrame.ZIndex = 10
+OverlayFrame.Parent = ScreenGui
+
+local SplashLabel = Instance.new("TextLabel")
+SplashLabel.Size = UDim2.new(1, 0, 0, 100)
+SplashLabel.Position = UDim2.new(0, 0, 0.45, 0)
+SplashLabel.BackgroundTransparency = 1
+SplashLabel.Text = ""
+SplashLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+SplashLabel.Font = Enum.Font.GothamBold
+SplashLabel.TextSize = 45
+SplashLabel.TextTransparency = 1
+SplashLabel.RichText = true
+SplashLabel.Parent = OverlayFrame
+
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.fromOffset(State.UIWidth, State.UIHeight)
-MainFrame.Position = UDim2.fromOffset(State.UIPosX, State.UIPosY)
-MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
 MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Visible = false
 MainFrame.Active = true
-MainFrame.Draggable = true
 MainFrame.Parent = ScreenGui
 
-local MainUIScale = Instance.new("UIScale")
-MainUIScale.Scale = State.UIScale
-MainUIScale.Parent = MainFrame
-
-local MainCorner = Instance.new("UICorner")
-MainCorner.CornerRadius = UDim.new(0, 10)
-MainCorner.Parent = MainFrame
-
 local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = Color3.fromRGB(65, 65, 82)
 MainStroke.Thickness = 1.5
+MainStroke.Color = Color3.fromRGB(255, 0, 0)
+MainStroke.Transparency = 0.2
 MainStroke.Parent = MainFrame
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
 
 local TopBar = Instance.new("Frame")
-TopBar.Name = "TopBar"
-TopBar.Size = UDim2.new(1, 0, 0, 38)
-TopBar.BackgroundColor3 = Color3.fromRGB(26, 26, 33)
+TopBar.Size = UDim2.new(1, 0, 0, 35)
+TopBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 TopBar.BorderSizePixel = 0
 TopBar.Parent = MainFrame
 
-local TopCorner = Instance.new("UICorner")
-TopCorner.CornerRadius = UDim.new(0, 10)
-TopCorner.Parent = TopBar
-
 local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Name = "TitleLabel"
 TitleLabel.Size = UDim2.new(1, -80, 1, 0)
-TitleLabel.Position = UDim2.fromOffset(12, 0)
+TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "HD GRAPHICS SYSTEM"
-TitleLabel.TextColor3 = Color3.fromRGB(240, 242, 255)
-TitleLabel.TextSize = 14
-TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = "SYGraphics <font color='rgb(255,0,0)'>BY SynhDev</font>"
+TitleLabel.RichText = true
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 12
 TitleLabel.Parent = TopBar
 
-local MinimizeBtn = Instance.new("TextButton")
-MinimizeBtn.Name = "MinimizeBtn"
-MinimizeBtn.Size = UDim2.fromOffset(28, 24)
-MinimizeBtn.Position = UDim2.new(1, -64, 0.5, -12)
-MinimizeBtn.BackgroundColor3 = Color3.fromRGB(45, 45, 58)
-MinimizeBtn.Text = "-"
-MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-MinimizeBtn.TextSize = 16
-MinimizeBtn.Font = Enum.Font.GothamBold
-MinimizeBtn.Parent = TopBar
+local function createTopButton(text, pos, color)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 22, 0, 22)
+    btn.Position = pos
+    btn.Text = text
+    btn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 12
+    btn.Parent = TopBar
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = color
+    stroke.Thickness = 1
+    stroke.Parent = btn
+    return btn
+end
 
-local MinCorner = Instance.new("UICorner")
-MinCorner.CornerRadius = UDim.new(0, 6)
-MinCorner.Parent = MinimizeBtn
+local CloseBtn = createTopButton("×", UDim2.new(1, -28, 0, 6.5), Color3.fromRGB(255, 0, 0))
+local MinimizeBtn = createTopButton("-", UDim2.new(1, -56, 0, 6.5), Color3.fromRGB(100, 100, 100))
 
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Name = "CloseBtn"
-CloseBtn.Size = UDim2.fromOffset(28, 24)
-CloseBtn.Position = UDim2.new(1, -32, 0.5, -12)
-CloseBtn.BackgroundColor3 = Color3.fromRGB(165, 45, 55)
-CloseBtn.Text = "X"
-CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-CloseBtn.TextSize = 13
-CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.Parent = TopBar
+local ScrollingFrame = Instance.new("ScrollingFrame")
+ScrollingFrame.Size = UDim2.new(1, -20, 1, -50)
+ScrollingFrame.Position = UDim2.new(0, 10, 0, 45)
+ScrollingFrame.BackgroundTransparency = 1
+ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScrollingFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+ScrollingFrame.ScrollBarThickness = 2
+ScrollingFrame.ScrollBarImageColor3 = Color3.fromRGB(255, 0, 0)
+ScrollingFrame.Parent = MainFrame
+Instance.new("UIListLayout", ScrollingFrame).Padding = UDim.new(0, 8)
 
-local CloseCorner = Instance.new("UICorner")
-CloseCorner.CornerRadius = UDim.new(0, 6)
-CloseCorner.Parent = CloseBtn
+local function createButton(text, order, bgColor)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 34)
+    btn.LayoutOrder = order
+    btn.BackgroundColor3 = bgColor or Color3.fromRGB(18, 18, 18)
+    btn.Text = text:upper()
+    btn.TextColor3 = Color3.fromRGB(240, 240, 240)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 10
+    btn.Parent = ScrollingFrame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 1
+    stroke.Color = Color3.fromRGB(40, 40, 40)
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = btn
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(stroke, TweenInfo.new(0.3), {Color = Color3.fromRGB(255, 0, 0)}):Play()
+        TweenService:Create(btn, TweenInfo.new(0.3), {BackgroundColor3 = Color3.fromRGB(25, 10, 10)}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(stroke, TweenInfo.new(0.3), {Color = Color3.fromRGB(40, 40, 40)}):Play()
+        TweenService:Create(btn, TweenInfo.new(0.3), {BackgroundColor3 = bgColor or Color3.fromRGB(18, 18, 18)}):Play()
+    end)
+    return btn
+end
+
+local btnRealistic = createButton("1. Realistic Detail", 1)
+local btnUltraHD = createButton("2. Ultra HD", 2)
+local btnCinematic = createButton("3. Cinematic", 3)
+local btnCyberRain = createButton("4. Cyber Rain", 4)
+local btnSoftSunset = createButton("5. Soft Sunset RTX", 5)
+local btnBasicRTX = createButton("6. Basic RTX", 6)
+local btnSSR1 = createButton("7. Golden Sunset SSR", 7)
+local btnSSR2 = createButton("8. Bright Daylight SSR", 8)
+local btnSSR3 = createButton("9. Purple Nebula SSR", 9)
+local btnSSR4 = createButton("10. Cyberpunk Red SSR", 10)
+local btnHDTex = createButton("11. HD Textures", 11)
+local btnResetTex = createButton("12. Reset Textures", 12)
+local btnResetAll = createButton("13. Reset All Shaders", 13, Color3.fromRGB(150, 30, 30))
+
+local extraFrame = Instance.new("Frame")
+extraFrame.Size = UDim2.new(1, 0, 0, 220)
+extraFrame.LayoutOrder = 14
+extraFrame.BackgroundTransparency = 1
+extraFrame.Parent = ScrollingFrame
+
+local TerrainGrassBtn = Instance.new("TextButton")
+TerrainGrassBtn.Size = UDim2.new(1, 0, 0, 30)
+TerrainGrassBtn.Position = UDim2.fromOffset(0, 0)
+TerrainGrassBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+TerrainGrassBtn.Text = "Terrain 3D Grass: ON"
+TerrainGrassBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+TerrainGrassBtn.TextSize = 11
+TerrainGrassBtn.Font = Enum.Font.GothamSemibold
+TerrainGrassBtn.Parent = extraFrame
+Instance.new("UICorner", TerrainGrassBtn).CornerRadius = UDim.new(0, 5)
+
+local TerrainHDBtn = Instance.new("TextButton")
+TerrainHDBtn.Size = UDim2.new(1, 0, 0, 30)
+TerrainHDBtn.Position = UDim2.fromOffset(0, 36)
+TerrainHDBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+TerrainHDBtn.Text = "Terrain HD (LeafyGrass): OFF"
+TerrainHDBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+TerrainHDBtn.TextSize = 11
+TerrainHDBtn.Font = Enum.Font.GothamSemibold
+TerrainHDBtn.Parent = extraFrame
+Instance.new("UICorner", TerrainHDBtn).CornerRadius = UDim.new(0, 5)
+
+local SunRaysBtn = Instance.new("TextButton")
+SunRaysBtn.Size = UDim2.new(1, 0, 0, 30)
+SunRaysBtn.Position = UDim2.fromOffset(0, 72)
+SunRaysBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+SunRaysBtn.Text = "SunRays: ON"
+SunRaysBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+SunRaysBtn.TextSize = 11
+SunRaysBtn.Font = Enum.Font.GothamSemibold
+SunRaysBtn.Parent = extraFrame
+Instance.new("UICorner", SunRaysBtn).CornerRadius = UDim.new(0, 5)
+
+local DofBtn = Instance.new("TextButton")
+DofBtn.Size = UDim2.new(1, 0, 0, 30)
+DofBtn.Position = UDim2.fromOffset(0, 108)
+DofBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+DofBtn.Text = "Depth of Field: OFF"
+DofBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+DofBtn.TextSize = 11
+DofBtn.Font = Enum.Font.GothamSemibold
+DofBtn.Parent = extraFrame
+Instance.new("UICorner", DofBtn).CornerRadius = UDim.new(0, 5)
+
+local TimeInputBox = Instance.new("TextBox")
+TimeInputBox.Size = UDim2.new(0.65, -4, 0, 30)
+TimeInputBox.Position = UDim2.fromOffset(0, 144)
+TimeInputBox.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 16.5)"
+TimeInputBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
+TimeInputBox.Text = ""
+TimeInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+TimeInputBox.TextSize = 11
+TimeInputBox.Font = Enum.Font.Gotham
+TimeInputBox.ClearTextOnFocus = false
+TimeInputBox.Parent = extraFrame
+Instance.new("UICorner", TimeInputBox).CornerRadius = UDim.new(0, 5)
+
+local SetTimeBtn = Instance.new("TextButton")
+SetTimeBtn.Size = UDim2.new(0.35, -2, 0, 30)
+SetTimeBtn.Position = UDim2.new(0.65, 4, 0, 144)
+SetTimeBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
+SetTimeBtn.Text = "Set Jam"
+SetTimeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SetTimeBtn.TextSize = 11
+SetTimeBtn.Font = Enum.Font.GothamBold
+SetTimeBtn.Parent = extraFrame
+Instance.new("UICorner", SetTimeBtn).CornerRadius = UDim.new(0, 5)
+
+local FPSBtn = Instance.new("TextButton")
+FPSBtn.Size = UDim2.new(1, 0, 0, 30)
+FPSBtn.Position = UDim2.fromOffset(0, 180)
+FPSBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 45)
+FPSBtn.Text = "FPS Cap: Default"
+FPSBtn.TextColor3 = Color3.fromRGB(240, 240, 245)
+FPSBtn.TextSize = 11
+FPSBtn.Font = Enum.Font.GothamSemibold
+FPSBtn.Parent = extraFrame
+Instance.new("UICorner", FPSBtn).CornerRadius = UDim.new(0, 5)
+
+local FPSLabel = Instance.new("TextLabel")
+FPSLabel.Size = UDim2.new(1, 0, 0, 20)
+FPSLabel.Position = UDim2.fromOffset(0, 216)
+FPSLabel.BackgroundTransparency = 1
+FPSLabel.Text = "FPS: --"
+FPSLabel.TextColor3 = Color3.fromRGB(165, 170, 190)
+FPSLabel.TextSize = 11
+FPSLabel.Font = Enum.Font.Gotham
+FPSLabel.TextXAlignment = Enum.TextXAlignment.Left
+FPSLabel.Parent = extraFrame
 
 local MiniToggle = Instance.new("TextButton")
-MiniToggle.Name = "MiniToggle"
 MiniToggle.Size = UDim2.fromOffset(115, 32)
 MiniToggle.Position = UDim2.new(0, 16, 0.5, -16)
 MiniToggle.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
-MiniToggle.Text = "Open HD UI"
+MiniToggle.Text = "Open SYGraphics"
 MiniToggle.TextColor3 = Color3.fromRGB(120, 220, 255)
 MiniToggle.TextSize = 13
 MiniToggle.Font = Enum.Font.GothamBold
 MiniToggle.Visible = false
 MiniToggle.Active = true
-MiniToggle.Draggable = true
 MiniToggle.Parent = ScreenGui
-
-local MiniUIScale = Instance.new("UIScale")
-MiniUIScale.Scale = State.UIScale
-MiniUIScale.Parent = MiniToggle
-
-local MiniCorner = Instance.new("UICorner")
-MiniCorner.CornerRadius = UDim.new(0, 8)
-MiniCorner.Parent = MiniToggle
-
-local MiniStroke = Instance.new("UIStroke")
-MiniStroke.Color = Color3.fromRGB(120, 220, 255)
-MiniStroke.Thickness = 1.2
-MiniStroke.Parent = MiniToggle
-
-local Body = Instance.new("Frame")
-Body.Name = "Body"
-Body.Size = UDim2.new(1, -24, 1, -50)
-Body.Position = UDim2.fromOffset(12, 44)
-Body.BackgroundTransparency = 1
-Body.Parent = MainFrame
-
-local Layout = Instance.new("UIListLayout")
-Layout.Padding = UDim.new(0, 6)
-Layout.SortOrder = Enum.SortOrder.LayoutOrder
-Layout.Parent = Body
-
-local styledButtons = {}
-local styledInputs = {}
-
-local function makeButton(text, order, bgColor)
-	local btn = Instance.new("TextButton")
-	btn.Size = UDim2.new(1, 0, 0, 28)
-	btn.LayoutOrder = order
-	btn.BackgroundColor3 = bgColor or Color3.fromRGB(34, 34, 44)
-	btn.Text = text
-	btn.TextColor3 = Color3.fromRGB(245, 245, 250)
-	btn.TextSize = 12
-	btn.Font = Enum.Font.GothamSemibold
-	btn.Parent = Body
-
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 7)
-	c.Parent = btn
-
-	table.insert(styledButtons, { btn = btn, baseColor = bgColor or Color3.fromRGB(34, 34, 44) })
-	return btn
-end
-
-local ToggleHDBtn = makeButton("HD Graphics: OFF", 1, Color3.fromRGB(45, 110, 220))
-
-local PresetRow = Instance.new("Frame")
-PresetRow.Size = UDim2.new(1, 0, 0, 28)
-PresetRow.LayoutOrder = 2
-PresetRow.BackgroundTransparency = 1
-PresetRow.Parent = Body
-
-local PresetLayout = Instance.new("UIListLayout")
-PresetLayout.FillDirection = Enum.FillDirection.Horizontal
-PresetLayout.Padding = UDim.new(0, 6)
-PresetLayout.Parent = PresetRow
-
-local presetList = {
-	{ key = "RealisticDetail", label = "Realistic" },
-	{ key = "UltraHD", label = "UltraHD" },
-	{ key = "Cinematic", label = "Cinematic" }
-}
-local presetButtons = {}
-
-local GrassBtn = makeButton("Terrain Grass: ON", 3)
-local SunRaysBtn = makeButton("SunRays: ON", 4)
-local DofBtn = makeButton("Depth Of Field: OFF", 5)
-local TimeBtn = makeButton("Time of Day: " .. formatClock(State.ClockTime), 6)
-
-local TimeInputRow = Instance.new("Frame")
-TimeInputRow.Size = UDim2.new(1, 0, 0, 28)
-TimeInputRow.LayoutOrder = 7
-TimeInputRow.BackgroundTransparency = 1
-TimeInputRow.Parent = Body
-
-local TimeInputBox = Instance.new("TextBox")
-TimeInputBox.Size = UDim2.new(0.7, -4, 1, 0)
-TimeInputBox.Position = UDim2.new(0, 0, 0, 0)
-TimeInputBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-TimeInputBox.PlaceholderText = "Jam (cth: 22:00 / 16.5)"
-TimeInputBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
-TimeInputBox.Text = ""
-TimeInputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-TimeInputBox.TextSize = 12
-TimeInputBox.Font = Enum.Font.Gotham
-TimeInputBox.ClearTextOnFocus = false
-TimeInputBox.Parent = TimeInputRow
-
-local TimeInputCorner = Instance.new("UICorner")
-TimeInputCorner.CornerRadius = UDim.new(0, 6)
-TimeInputCorner.Parent = TimeInputBox
-
-table.insert(styledInputs, TimeInputBox)
-
-local SetTimeBtn = Instance.new("TextButton")
-SetTimeBtn.Size = UDim2.new(0.3, -2, 1, 0)
-SetTimeBtn.Position = UDim2.new(0.7, 2, 0, 0)
-SetTimeBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
-SetTimeBtn.Text = "Set Jam"
-SetTimeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SetTimeBtn.TextSize = 12
-SetTimeBtn.Font = Enum.Font.GothamBold
-SetTimeBtn.Parent = TimeInputRow
-
-local SetTimeCorner = Instance.new("UICorner")
-SetTimeCorner.CornerRadius = UDim.new(0, 6)
-SetTimeCorner.Parent = SetTimeBtn
-
-table.insert(styledButtons, { btn = SetTimeBtn, baseColor = Color3.fromRGB(55, 95, 175) })
-
-local FPSBtn = makeButton("FPS Cap: Default", 8)
-
-local ScaleRow = Instance.new("Frame")
-ScaleRow.Size = UDim2.new(1, 0, 0, 28)
-ScaleRow.LayoutOrder = 9
-ScaleRow.BackgroundTransparency = 1
-ScaleRow.Parent = Body
-
-local ScaleMinusBtn = Instance.new("TextButton")
-ScaleMinusBtn.Size = UDim2.new(0.22, -2, 1, 0)
-ScaleMinusBtn.Position = UDim2.new(0, 0, 0, 0)
-ScaleMinusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
-ScaleMinusBtn.Text = "Scale -"
-ScaleMinusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ScaleMinusBtn.TextSize = 11
-ScaleMinusBtn.Font = Enum.Font.GothamBold
-ScaleMinusBtn.Parent = ScaleRow
-
-local ScaleMinusCorner = Instance.new("UICorner")
-ScaleMinusCorner.CornerRadius = UDim.new(0, 6)
-ScaleMinusCorner.Parent = ScaleMinusBtn
-table.insert(styledButtons, { btn = ScaleMinusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
-
-local ScaleLabel = Instance.new("TextLabel")
-ScaleLabel.Size = UDim2.new(0.56, -4, 1, 0)
-ScaleLabel.Position = UDim2.new(0.22, 2, 0, 0)
-ScaleLabel.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
-ScaleLabel.Text = "Scale: 100%"
-ScaleLabel.TextColor3 = Color3.fromRGB(215, 222, 240)
-ScaleLabel.TextSize = 12
-ScaleLabel.Font = Enum.Font.GothamSemibold
-ScaleLabel.Parent = ScaleRow
-
-local ScaleLabelCorner = Instance.new("UICorner")
-ScaleLabelCorner.CornerRadius = UDim.new(0, 6)
-ScaleLabelCorner.Parent = ScaleLabel
-
-local ScalePlusBtn = Instance.new("TextButton")
-ScalePlusBtn.Size = UDim2.new(0.22, -2, 1, 0)
-ScalePlusBtn.Position = UDim2.new(0.78, 2, 0, 0)
-ScalePlusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
-ScalePlusBtn.Text = "Scale +"
-ScalePlusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ScalePlusBtn.TextSize = 11
-ScalePlusBtn.Font = Enum.Font.GothamBold
-ScalePlusBtn.Parent = ScaleRow
-
-local ScalePlusCorner = Instance.new("UICorner")
-ScalePlusCorner.CornerRadius = UDim.new(0, 6)
-ScalePlusCorner.Parent = ScalePlusBtn
-table.insert(styledButtons, { btn = ScalePlusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
-
-local SizeRow = Instance.new("Frame")
-SizeRow.Size = UDim2.new(1, 0, 0, 28)
-SizeRow.LayoutOrder = 10
-SizeRow.BackgroundTransparency = 1
-SizeRow.Parent = Body
-
-local WidthBox = Instance.new("TextBox")
-WidthBox.Size = UDim2.new(0.36, -3, 1, 0)
-WidthBox.Position = UDim2.new(0, 0, 0, 0)
-WidthBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-WidthBox.PlaceholderText = "Lebar"
-WidthBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
-WidthBox.Text = tostring(State.UIWidth)
-WidthBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-WidthBox.TextSize = 12
-WidthBox.Font = Enum.Font.Gotham
-WidthBox.ClearTextOnFocus = false
-WidthBox.Parent = SizeRow
-
-local WidthCorner = Instance.new("UICorner")
-WidthCorner.CornerRadius = UDim.new(0, 6)
-WidthCorner.Parent = WidthBox
-table.insert(styledInputs, WidthBox)
-
-local HeightBox = Instance.new("TextBox")
-HeightBox.Size = UDim2.new(0.36, -3, 1, 0)
-HeightBox.Position = UDim2.new(0.36, 1, 0, 0)
-HeightBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-HeightBox.PlaceholderText = "Tinggi"
-HeightBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
-HeightBox.Text = tostring(State.UIHeight)
-HeightBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-HeightBox.TextSize = 12
-HeightBox.Font = Enum.Font.Gotham
-HeightBox.ClearTextOnFocus = false
-HeightBox.Parent = SizeRow
-
-local HeightCorner = Instance.new("UICorner")
-HeightCorner.CornerRadius = UDim.new(0, 6)
-HeightCorner.Parent = HeightBox
-table.insert(styledInputs, HeightBox)
-
-local ApplySizeBtn = Instance.new("TextButton")
-ApplySizeBtn.Size = UDim2.new(0.28, -2, 1, 0)
-ApplySizeBtn.Position = UDim2.new(0.72, 2, 0, 0)
-ApplySizeBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
-ApplySizeBtn.Text = "Set Size"
-ApplySizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ApplySizeBtn.TextSize = 11
-ApplySizeBtn.Font = Enum.Font.GothamBold
-ApplySizeBtn.Parent = SizeRow
-
-local ApplySizeCorner = Instance.new("UICorner")
-ApplySizeCorner.CornerRadius = UDim.new(0, 6)
-ApplySizeCorner.Parent = ApplySizeBtn
-table.insert(styledButtons, { btn = ApplySizeBtn, baseColor = Color3.fromRGB(55, 95, 175) })
-
-local PosRow = Instance.new("Frame")
-PosRow.Size = UDim2.new(1, 0, 0, 28)
-PosRow.LayoutOrder = 11
-PosRow.BackgroundTransparency = 1
-PosRow.Parent = Body
-
-local PosXBox = Instance.new("TextBox")
-PosXBox.Size = UDim2.new(0.36, -3, 1, 0)
-PosXBox.Position = UDim2.new(0, 0, 0, 0)
-PosXBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-PosXBox.PlaceholderText = "Pos X"
-PosXBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
-PosXBox.Text = tostring(State.UIPosX)
-PosXBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-PosXBox.TextSize = 12
-PosXBox.Font = Enum.Font.Gotham
-PosXBox.ClearTextOnFocus = false
-PosXBox.Parent = PosRow
-
-local PosXCorner = Instance.new("UICorner")
-PosXCorner.CornerRadius = UDim.new(0, 6)
-PosXCorner.Parent = PosXBox
-table.insert(styledInputs, PosXBox)
-
-local PosYBox = Instance.new("TextBox")
-PosYBox.Size = UDim2.new(0.36, -3, 1, 0)
-PosYBox.Position = UDim2.new(0.36, 1, 0, 0)
-PosYBox.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-PosYBox.PlaceholderText = "Pos Y"
-PosYBox.PlaceholderColor3 = Color3.fromRGB(130, 136, 154)
-PosYBox.Text = tostring(State.UIPosY)
-PosYBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-PosYBox.TextSize = 12
-PosYBox.Font = Enum.Font.Gotham
-PosYBox.ClearTextOnFocus = false
-PosYBox.Parent = PosRow
-
-local PosYCorner = Instance.new("UICorner")
-PosYCorner.CornerRadius = UDim.new(0, 6)
-PosYCorner.Parent = PosYBox
-table.insert(styledInputs, PosYBox)
-
-local ApplyPosBtn = Instance.new("TextButton")
-ApplyPosBtn.Size = UDim2.new(0.28, -2, 1, 0)
-ApplyPosBtn.Position = UDim2.new(0.72, 2, 0, 0)
-ApplyPosBtn.BackgroundColor3 = Color3.fromRGB(55, 95, 175)
-ApplyPosBtn.Text = "Set Pos"
-ApplyPosBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-ApplyPosBtn.TextSize = 11
-ApplyPosBtn.Font = Enum.Font.GothamBold
-ApplyPosBtn.Parent = PosRow
-
-local ApplyPosCorner = Instance.new("UICorner")
-ApplyPosCorner.CornerRadius = UDim.new(0, 6)
-ApplyPosCorner.Parent = ApplyPosBtn
-table.insert(styledButtons, { btn = ApplyPosBtn, baseColor = Color3.fromRGB(55, 95, 175) })
-
-local CornerRow = Instance.new("Frame")
-CornerRow.Size = UDim2.new(1, 0, 0, 26)
-CornerRow.LayoutOrder = 12
-CornerRow.BackgroundTransparency = 1
-CornerRow.Parent = Body
-
-local CornerLayout = Instance.new("UIListLayout")
-CornerLayout.FillDirection = Enum.FillDirection.Horizontal
-CornerLayout.Padding = UDim.new(0, 4)
-CornerLayout.Parent = CornerRow
-
-local function makeCornerBtn(label)
-	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(1 / 5, -4, 1, 0)
-	b.BackgroundColor3 = Color3.fromRGB(38, 38, 50)
-	b.Text = label
-	b.TextColor3 = Color3.fromRGB(220, 224, 238)
-	b.TextSize = 10
-	b.Font = Enum.Font.GothamBold
-	b.Parent = CornerRow
-
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 6)
-	c.Parent = b
-	table.insert(styledButtons, { btn = b, baseColor = Color3.fromRGB(38, 38, 50) })
-	return b
-end
-
-local TopLeftBtn = makeCornerBtn("Top-L")
-local TopRightBtn = makeCornerBtn("Top-R")
-local CenterPosBtn = makeCornerBtn("Center")
-local BotLeftBtn = makeCornerBtn("Bot-L")
-local BotRightBtn = makeCornerBtn("Bot-R")
-
-local TransRow = Instance.new("Frame")
-TransRow.Size = UDim2.new(1, 0, 0, 28)
-TransRow.LayoutOrder = 13
-TransRow.BackgroundTransparency = 1
-TransRow.Parent = Body
-
-local TransMinusBtn = Instance.new("TextButton")
-TransMinusBtn.Size = UDim2.new(0.24, -2, 1, 0)
-TransMinusBtn.Position = UDim2.new(0, 0, 0, 0)
-TransMinusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
-TransMinusBtn.Text = "Opak +"
-TransMinusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-TransMinusBtn.TextSize = 11
-TransMinusBtn.Font = Enum.Font.GothamBold
-TransMinusBtn.Parent = TransRow
-
-local TransMinusCorner = Instance.new("UICorner")
-TransMinusCorner.CornerRadius = UDim.new(0, 6)
-TransMinusCorner.Parent = TransMinusBtn
-table.insert(styledButtons, { btn = TransMinusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
-
-local TransLabel = Instance.new("TextLabel")
-TransLabel.Size = UDim2.new(0.52, -4, 1, 0)
-TransLabel.Position = UDim2.new(0.24, 2, 0, 0)
-TransLabel.BackgroundColor3 = Color3.fromRGB(26, 26, 34)
-TransLabel.Text = "Transparan: 0%"
-TransLabel.TextColor3 = Color3.fromRGB(215, 222, 240)
-TransLabel.TextSize = 12
-TransLabel.Font = Enum.Font.GothamSemibold
-TransLabel.Parent = TransRow
-
-local TransLabelCorner = Instance.new("UICorner")
-TransLabelCorner.CornerRadius = UDim.new(0, 6)
-TransLabelCorner.Parent = TransLabel
-
-local TransPlusBtn = Instance.new("TextButton")
-TransPlusBtn.Size = UDim2.new(0.24, -2, 1, 0)
-TransPlusBtn.Position = UDim2.new(0.76, 2, 0, 0)
-TransPlusBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
-TransPlusBtn.Text = "Transp +"
-TransPlusBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-TransPlusBtn.TextSize = 11
-TransPlusBtn.Font = Enum.Font.GothamBold
-TransPlusBtn.Parent = TransRow
-
-local TransPlusCorner = Instance.new("UICorner")
-TransPlusCorner.CornerRadius = UDim.new(0, 6)
-TransPlusCorner.Parent = TransPlusBtn
-table.insert(styledButtons, { btn = TransPlusBtn, baseColor = Color3.fromRGB(40, 40, 52) })
-
-local ResetUIBtn = makeButton("Reset UI Default", 14, Color3.fromRGB(68, 52, 92))
-
-local function clampPositionToScreen()
-	local cam = Workspace.CurrentCamera
-	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-	local scaledW = math.floor(State.UIWidth * State.UIScale)
-	local scaledH = math.floor(State.UIHeight * State.UIScale)
-	local maxX = math.max(0, math.floor(vp.X - scaledW))
-	local maxY = math.max(0, math.floor(vp.Y - scaledH))
-	State.UIPosX = math.clamp(State.UIPosX, 0, maxX)
-	State.UIPosY = math.clamp(State.UIPosY, 0, maxY)
-end
-
-local function applyUIStyle()
-	State.UIScale = math.clamp(State.UIScale, 0.70, 1.30)
-	State.UIWidth = math.clamp(State.UIWidth, 260, 420)
-	State.UIHeight = math.clamp(State.UIHeight, 340, 640)
-	State.UITransparency = math.clamp(State.UITransparency, 0, 0.70)
-
-	MainUIScale.Scale = State.UIScale
-	MiniUIScale.Scale = State.UIScale
-
-	clampPositionToScreen()
-
-	MainFrame.Size = UDim2.fromOffset(State.UIWidth, State.UIHeight)
-	MainFrame.Position = UDim2.fromOffset(State.UIPosX, State.UIPosY)
-
-	local t = State.UITransparency
-	MainFrame.BackgroundTransparency = t
-	TopBar.BackgroundTransparency = math.clamp(t * 0.85, 0, 0.65)
-	ScaleLabel.BackgroundTransparency = math.clamp(t * 0.85, 0, 0.65)
-	TransLabel.BackgroundTransparency = math.clamp(t * 0.85, 0, 0.65)
-
-	for _, inp in ipairs(styledInputs) do
-		inp.BackgroundTransparency = math.clamp(t * 0.8, 0, 0.65)
-	end
-
-	ScaleLabel.Text = "Scale: " .. tostring(math.floor(State.UIScale * 100 + 0.5)) .. "%"
-	TransLabel.Text = "Transparan: " .. tostring(math.floor(State.UITransparency * 100 + 0.5)) .. "%"
-	WidthBox.Text = tostring(State.UIWidth)
-	HeightBox.Text = tostring(State.UIHeight)
-	PosXBox.Text = tostring(State.UIPosX)
-	PosYBox.Text = tostring(State.UIPosY)
-end
-
-local function syncUI()
-	local tag = isNightTime(State.ClockTime) and "Night HD" or State.ActivePreset
-	if State.HDEnabled then
-		ToggleHDBtn.Text = "HD Graphics: ON (" .. tag .. ")"
-		ToggleHDBtn.BackgroundColor3 = Color3.fromRGB(35, 155, 95)
-	else
-		ToggleHDBtn.Text = "HD Graphics: OFF"
-		ToggleHDBtn.BackgroundColor3 = Color3.fromRGB(45, 110, 220)
-	end
-
-	for key, btn in pairs(presetButtons) do
-		if key == State.ActivePreset then
-			btn.BackgroundColor3 = Color3.fromRGB(65, 85, 130)
-			btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-		else
-			btn.BackgroundColor3 = Color3.fromRGB(36, 36, 48)
-			btn.TextColor3 = Color3.fromRGB(210, 214, 228)
-		end
-	end
-
-	GrassBtn.Text = "Terrain Grass: " .. (State.GrassEnabled and "ON" or "OFF")
-	SunRaysBtn.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF")
-	DofBtn.Text = "Depth Of Field: " .. (State.DofEnabled and "ON" or "OFF")
-	TimeBtn.Text = "Time of Day: " .. formatClock(State.ClockTime)
-
-	local btnT = math.clamp(State.UITransparency * 0.75, 0, 0.60)
-	for _, entry in ipairs(styledButtons) do
-		entry.btn.BackgroundTransparency = btnT
-	end
-end
-
-local function refreshActiveGraphics()
-	if not State.HDEnabled then return end
-	local cfg = Presets[State.ActivePreset]
-	if cfg then
-		applyRealisticLighting(cfg)
-	end
-end
-
-local function applyPreset(presetName, keepCustomTime)
-	local cfg = Presets[presetName]
-	if not cfg then return end
-	State.ActivePreset = presetName
-	State.HDEnabled = true
-	if keepCustomTime and State.CustomClockTime ~= nil then
-		State.ClockTime = State.CustomClockTime
-	else
-		State.CustomClockTime = nil
-		State.ClockTime = cfg.ClockTime
-	end
-	State.DofEnabled = cfg.DofEnabled
-	applyRealisticLighting(cfg)
-	syncUI()
-end
-
-local function applyManualClock()
-	local parsed = parseClockInput(TimeInputBox.Text)
-	if parsed then
-		State.ClockTime = parsed
-		State.CustomClockTime = parsed
-		pcall(function() Lighting.ClockTime = parsed end)
-		TimeInputBox.Text = formatClock(parsed)
-		refreshActiveGraphics()
-		syncUI()
-	else
-		TimeInputBox.Text = ""
-		TimeInputBox.PlaceholderText = "Format salah! Cth: 22:00"
-	end
-end
-
-local function applyManualSize()
-	local w = tonumber(WidthBox.Text)
-	local h = tonumber(HeightBox.Text)
-	if w then
-		State.UIWidth = math.floor(w)
-	end
-	if h then
-		State.UIHeight = math.floor(h)
-	end
-	applyUIStyle()
-	syncUI()
-end
-
-local function applyManualPos()
-	local x = tonumber(PosXBox.Text)
-	local y = tonumber(PosYBox.Text)
-	if x then
-		State.UIPosX = math.floor(x)
-	end
-	if y then
-		State.UIPosY = math.floor(y)
-	end
-	applyUIStyle()
-	syncUI()
-end
-
-for _, item in ipairs(presetList) do
-	local pb = Instance.new("TextButton")
-	pb.Size = UDim2.new(1 / #presetList, -4, 1, 0)
-	pb.BackgroundColor3 = Color3.fromRGB(36, 36, 48)
-	pb.Text = item.label
-	pb.TextColor3 = Color3.fromRGB(220, 222, 235)
-	pb.TextSize = 12
-	pb.Font = Enum.Font.GothamSemibold
-	pb.Parent = PresetRow
-
-	local pc = Instance.new("UICorner")
-	pc.CornerRadius = UDim.new(0, 6)
-	pc.Parent = pb
-	presetButtons[item.key] = pb
-	table.insert(styledButtons, { btn = pb, baseColor = Color3.fromRGB(36, 36, 48) })
-
-	pb.MouseButton1Click:Connect(function()
-		applyPreset(item.key, false)
-	end)
-end
-
-local FPSLabel = Instance.new("TextLabel")
-FPSLabel.Name = "FPSLabel"
-FPSLabel.Size = UDim2.new(1, 0, 0, 18)
-FPSLabel.LayoutOrder = 15
-FPSLabel.BackgroundTransparency = 1
-FPSLabel.Text = "FPS: --"
-FPSLabel.TextColor3 = Color3.fromRGB(165, 170, 190)
-FPSLabel.TextSize = 12
-FPSLabel.Font = Enum.Font.Gotham
-FPSLabel.TextXAlignment = Enum.TextXAlignment.Left
-FPSLabel.Parent = Body
-
-ToggleHDBtn.MouseButton1Click:Connect(function()
-	if not State.HDEnabled then
-		applyPreset(State.ActivePreset, true)
-	else
-		disableHD()
-		syncUI()
-	end
+Instance.new("UICorner", MiniToggle).CornerRadius = UDim.new(0, 8)
+local MiniStroke = Instance.new("UIStroke", MiniToggle)
+MiniStroke.Color = Color3.fromRGB(120, 220, 255) MiniStroke.Thickness = 1.2
+
+btnRealistic.MouseButton1Click:Connect(function() applySynhPreset(Presets.RealisticDetail) end)
+btnUltraHD.MouseButton1Click:Connect(function() applySynhPreset(Presets.UltraHD) end)
+btnCinematic.MouseButton1Click:Connect(function() applySynhPreset(Presets.Cinematic) end)
+btnCyberRain.MouseButton1Click:Connect(function() applyRtxPreset("CyberRain") end)
+btnSoftSunset.MouseButton1Click:Connect(function() applyRtxPreset("SoftSunset") end)
+btnBasicRTX.MouseButton1Click:Connect(function() applyRtxPreset("Basic") end)
+btnSSR1.MouseButton1Click:Connect(function() applySSRPreset(1) end)
+btnSSR2.MouseButton1Click:Connect(function() applySSRPreset(2) end)
+btnSSR3.MouseButton1Click:Connect(function() applySSRPreset(3) end)
+btnSSR4.MouseButton1Click:Connect(function() applySSRPreset(4) end)
+btnHDTex.MouseButton1Click:Connect(function() applyRtxPreset("HDTextures") end)
+btnResetTex.MouseButton1Click:Connect(function() applyRtxPreset("ResetTextures") end)
+btnResetAll.MouseButton1Click:Connect(function() resetAll() end)
+
+TerrainGrassBtn.MouseButton1Click:Connect(function()
+    State.TerrainGrass = not State.TerrainGrass
+    TerrainGrassBtn.Text = "Terrain 3D Grass: " .. (State.TerrainGrass and "ON" or "OFF")
+    if terrain then
+        terrain.Decoration = State.TerrainGrass
+    end
 end)
 
-GrassBtn.MouseButton1Click:Connect(function()
-	State.GrassEnabled = not State.GrassEnabled
-	updateTerrainGrass()
-	syncUI()
+TerrainHDBtn.MouseButton1Click:Connect(function()
+    State.TerrainHD = not State.TerrainHD
+    TerrainHDBtn.Text = "Terrain HD (LeafyGrass): " .. (State.TerrainHD and "ON" or "OFF")
+    if terrain then
+        local region = Region3.new(Vector3.new(-2000, -500, -2000), Vector3.new(2000, 500, 2000))
+        if State.TerrainHD then
+            terrain:ReplaceMaterial(region, 4, Enum.Material.Grass, Enum.Material.LeafyGrass)
+        else
+            terrain:ReplaceMaterial(region, 4, Enum.Material.LeafyGrass, Enum.Material.Grass)
+        end
+    end
 end)
 
 SunRaysBtn.MouseButton1Click:Connect(function()
-	State.SunRaysEnabled = not State.SunRaysEnabled
-	SunRays.Enabled = State.HDEnabled and State.SunRaysEnabled and (not isNightTime(State.ClockTime))
-	syncUI()
+    State.SunRaysEnabled = not State.SunRaysEnabled
+    SunRaysBtn.Text = "SunRays: " .. (State.SunRaysEnabled and "ON" or "OFF")
+    local sr = Lighting:FindFirstChild("SY_SunRays") or Lighting:FindFirstChild("SY_SR")
+    if sr then sr.Enabled = State.SunRaysEnabled end
 end)
 
 DofBtn.MouseButton1Click:Connect(function()
-	State.DofEnabled = not State.DofEnabled
-	DepthOfField.Enabled = State.HDEnabled and State.DofEnabled
-	syncUI()
+    State.DofEnabled = not State.DofEnabled
+    DofBtn.Text = "Depth of Field: " .. (State.DofEnabled and "ON" or "OFF")
+    local dof = Lighting:FindFirstChild("SY_DepthOfField") or Lighting:FindFirstChild("SY_DOF")
+    if dof then dof.Enabled = State.DofEnabled end
 end)
 
-local timeCycle = { 7.5, 12.0, 16.2, 18.0, 22.0 }
-local timeIdx = 3
-TimeBtn.MouseButton1Click:Connect(function()
-	timeIdx = (timeIdx % #timeCycle) + 1
-	local t = timeCycle[timeIdx]
-	State.ClockTime = t
-	State.CustomClockTime = t
-	TimeInputBox.Text = formatClock(t)
-	pcall(function() Lighting.ClockTime = t end)
-	refreshActiveGraphics()
-	syncUI()
-end)
-
-SetTimeBtn.MouseButton1Click:Connect(applyManualClock)
-TimeInputBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then
-		applyManualClock()
-	end
-end)
-
-ScaleMinusBtn.MouseButton1Click:Connect(function()
-	State.UIScale = State.UIScale - 0.05
-	applyUIStyle()
-	syncUI()
-end)
-
-ScalePlusBtn.MouseButton1Click:Connect(function()
-	State.UIScale = State.UIScale + 0.05
-	applyUIStyle()
-	syncUI()
-end)
-
-ApplySizeBtn.MouseButton1Click:Connect(applyManualSize)
-WidthBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then applyManualSize() end
-end)
-HeightBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then applyManualSize() end
-end)
-
-ApplyPosBtn.MouseButton1Click:Connect(applyManualPos)
-PosXBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then applyManualPos() end
-end)
-PosYBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then applyManualPos() end
-end)
-
-TopLeftBtn.MouseButton1Click:Connect(function()
-	State.UIPosX = 16
-	State.UIPosY = 16
-	applyUIStyle()
-	syncUI()
-end)
-
-TopRightBtn.MouseButton1Click:Connect(function()
-	local cam = Workspace.CurrentCamera
-	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-	local scaledW = math.floor(State.UIWidth * State.UIScale)
-	State.UIPosX = math.max(0, math.floor(vp.X - scaledW - 16))
-	State.UIPosY = 16
-	applyUIStyle()
-	syncUI()
-end)
-
-CenterPosBtn.MouseButton1Click:Connect(function()
-	local cam = Workspace.CurrentCamera
-	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-	local scaledW = math.floor(State.UIWidth * State.UIScale)
-	local scaledH = math.floor(State.UIHeight * State.UIScale)
-	State.UIPosX = math.max(0, math.floor((vp.X - scaledW) / 2))
-	State.UIPosY = math.max(0, math.floor((vp.Y - scaledH) / 2))
-	applyUIStyle()
-	syncUI()
-end)
-
-BotLeftBtn.MouseButton1Click:Connect(function()
-	local cam = Workspace.CurrentCamera
-	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-	local scaledH = math.floor(State.UIHeight * State.UIScale)
-	State.UIPosX = 16
-	State.UIPosY = math.max(0, math.floor(vp.Y - scaledH - 16))
-	applyUIStyle()
-	syncUI()
-end)
-
-BotRightBtn.MouseButton1Click:Connect(function()
-	local cam = Workspace.CurrentCamera
-	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-	local scaledW = math.floor(State.UIWidth * State.UIScale)
-	local scaledH = math.floor(State.UIHeight * State.UIScale)
-	State.UIPosX = math.max(0, math.floor(vp.X - scaledW - 16))
-	State.UIPosY = math.max(0, math.floor(vp.Y - scaledH - 16))
-	applyUIStyle()
-	syncUI()
-end)
-
-MainFrame:GetPropertyChangedSignal("Position"):Connect(function()
-	local curX = math.floor(MainFrame.Position.X.Offset)
-	local curY = math.floor(MainFrame.Position.Y.Offset)
-	if curX ~= State.UIPosX or curY ~= State.UIPosY then
-		State.UIPosX = curX
-		State.UIPosY = curY
-		PosXBox.Text = tostring(curX)
-		PosYBox.Text = tostring(curY)
-	end
-end)
-
-TransMinusBtn.MouseButton1Click:Connect(function()
-	State.UITransparency = State.UITransparency - 0.10
-	applyUIStyle()
-	syncUI()
-end)
-
-TransPlusBtn.MouseButton1Click:Connect(function()
-	State.UITransparency = State.UITransparency + 0.10
-	applyUIStyle()
-	syncUI()
-end)
-
-ResetUIBtn.MouseButton1Click:Connect(function()
-	State.UIScale = 1.0
-	State.UIWidth = 320
-	State.UIHeight = 545
-	State.UITransparency = 0.0
-	State.UIPosX = 24
-	State.UIPosY = 24
-	applyUIStyle()
-	syncUI()
+SetTimeBtn.MouseButton1Click:Connect(function()
+    local parsed = parseClockInput(TimeInputBox.Text)
+    if parsed then
+        State.ClockTime = parsed
+        State.CustomClockTime = parsed
+        pcall(function() Lighting.ClockTime = parsed end)
+        TimeInputBox.Text = formatClock(parsed)
+    else
+        TimeInputBox.Text = ""
+        TimeInputBox.PlaceholderText = "Format salah! Cth: 22:00"
+    end
 end)
 
 local fpsCaps = { 60, 120, 240, 0 }
 local fpsIdx = 2
 FPSBtn.MouseButton1Click:Connect(function()
-	fpsIdx = (fpsIdx % #fpsCaps) + 1
-	local cap = fpsCaps[fpsIdx]
-	State.FPSEnabled = true
-	State.FPSCap = cap
-	setFPS(cap)
-	FPSBtn.Text = "FPS Cap: " .. (cap == 0 and "Uncapped" or tostring(cap))
+    fpsIdx = (fpsIdx % #fpsCaps) + 1
+    local cap = fpsCaps[fpsIdx]
+    State.FPSEnabled = true
+    State.FPSCap = cap
+    setFPS(cap)
+    FPSBtn.Text = "FPS Cap: " .. (cap == 0 and "Uncapped" or tostring(cap))
 end)
 
+local isMinimized = false
 MinimizeBtn.MouseButton1Click:Connect(function()
-	MainFrame.Visible = false
-	MiniToggle.Visible = true
-end)
-
-MiniToggle.MouseButton1Click:Connect(function()
-	MainFrame.Visible = true
-	MiniToggle.Visible = false
+    isMinimized = not isMinimized
+    if isMinimized then
+        MainFrame:TweenSize(UDim2.new(0, 280, 0, 35), "Out", "Quart", 0.4, true)
+    else
+        MainFrame:TweenSize(UDim2.new(0, 280, 0, 460), "Out", "Quart", 0.4, true)
+    end
 end)
 
 CloseBtn.MouseButton1Click:Connect(function()
-	disableHD()
-	ScreenGui:Destroy()
+    resetAll()
+    ScreenGui:Destroy()
 end)
 
-applyUIStyle()
-syncUI()
+MiniToggle.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    MiniToggle.Visible = false
+end)
+
+local dragging, dragInput, dragStart, startPos
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+task.spawn(function()
+    SplashLabel.Text = "SYGraphics <font color='rgb(255,255,255)'>BY SynhDev</font>"
+    TweenService:Create(SplashLabel, TweenInfo.new(1), { TextTransparency = 0 }):Play()
+    task.wait(1.5)
+    TweenService:Create(SplashLabel, TweenInfo.new(1), { TextTransparency = 1 }):Play()
+    task.wait(0.5)
+    MainFrame.Visible = true
+    MainFrame:TweenSizeAndPosition(UDim2.new(0, 280, 0, 460), UDim2.new(0.5, -140, 0.5, -230), "Out", "Quart", 0.6, true)
+end)
 
 local frames = 0
 local elapsed = 0
 RunService.RenderStepped:Connect(function(dt)
-	if not ScreenGui.Parent then return end
-	frames += 1
-	elapsed += dt
-	if elapsed >= 0.5 then
-		local fps = math.floor(frames / elapsed)
-		FPSLabel.Text = "FPS: " .. tostring(fps)
-		frames = 0
-		elapsed = 0
-	end
+    if ScreenGui.Parent then
+        frames += 1
+        elapsed += dt
+        if elapsed >= 0.5 then
+            FPSLabel.Text = "FPS: " .. tostring(math.floor(frames / elapsed))
+            frames = 0
+            elapsed = 0
+        end
+    end
+    if isSSRActive then
+        updateFloorHeight()
+        local character = LocalPlayer.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        if root and basePart then
+            basePart.Position = Vector3.new(root.Position.X, mirrorY + 0.1, root.Position.Z)
+        end
+    end
 end)
