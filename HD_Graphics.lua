@@ -26,8 +26,8 @@ local State = {
     TerrainGrass = true, 
     TerrainColor = false, 
     Scale = 1, 
-    W = 600, 
-    H = 380, 
+    W = 360, 
+    H = 420, 
     Trans = 0, 
     CustomClock = nil 
 }
@@ -456,8 +456,8 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.Parent = PlayerGui
 
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 600, 0, 380)
-MainFrame.Position = UDim2.new(0.5, -300, 0.5, -190)
+MainFrame.Size = UDim2.new(0, 360, 0, 420)
+MainFrame.Position = UDim2.new(0.5, -180, 0.5, -210)
 MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
 MainFrame.BorderSizePixel = 0
 MainFrame.Active = true
@@ -475,7 +475,7 @@ TopBar.Parent = MainFrame
 Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
 
 local TitleLabel = Instance.new("TextLabel")
-TitleLabel.Size = UDim2.new(1, -80, 1, 0)
+TitleLabel.Size = UDim2.new(1, -112, 1, 0)
 TitleLabel.Position = UDim2.new(0, 12, 0, 0)
 TitleLabel.BackgroundTransparency = 1
 TitleLabel.Text = "SYGraphics <font color='rgb(255,60,60)'>BY SynhDev</font>"
@@ -497,6 +497,41 @@ CloseBtn.TextSize = 12
 CloseBtn.Parent = TopBar
 Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 4)
 
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Name = "MinimizeButton"
+MinimizeBtn.Size = UDim2.new(0, 24, 0, 24)
+MinimizeBtn.Position = UDim2.new(1, -60, 0, 5.5)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(48, 52, 64)
+MinimizeBtn.Text = "−"
+MinimizeBtn.TextColor3 = Color3.fromRGB(245, 245, 250)
+MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.TextSize = 17
+MinimizeBtn.Parent = TopBar
+Instance.new("UICorner", MinimizeBtn).CornerRadius = UDim.new(0, 6)
+
+-- Floating bubble: hides the panel without stopping graphics effects.
+local MiniBubble = Instance.new("TextButton")
+MiniBubble.Name = "SYGraphicsBubble"
+MiniBubble.Size = UDim2.fromOffset(50, 50)
+MiniBubble.Position = UDim2.new(0, 18, 0.5, -25)
+MiniBubble.BackgroundColor3 = Color3.fromRGB(20, 23, 31)
+MiniBubble.Text = "SY"
+MiniBubble.TextColor3 = Color3.fromRGB(120, 220, 255)
+MiniBubble.Font = Enum.Font.GothamBlack
+MiniBubble.TextSize = 15
+MiniBubble.Visible = false
+MiniBubble.Active = true
+MiniBubble.AutoButtonColor = true
+MiniBubble.Parent = ScreenGui
+Instance.new("UICorner", MiniBubble).CornerRadius = UDim.new(1, 0)
+local BubbleStroke = Instance.new("UIStroke")
+BubbleStroke.Color = Color3.fromRGB(90, 190, 245)
+BubbleStroke.Thickness = 2
+BubbleStroke.Parent = MiniBubble
+local BubbleAspect = Instance.new("UIAspectRatioConstraint")
+BubbleAspect.AspectRatio = 1
+BubbleAspect.Parent = MiniBubble
+
 local TabBar = Instance.new("Frame")
 TabBar.Size = UDim2.new(1, -20, 0, 35)
 TabBar.Position = UDim2.new(0, 10, 0, 40)
@@ -514,7 +549,7 @@ Content.Parent = MainFrame
 
 local function createTab(text, order)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 135, 1, 0)
+    btn.Size = UDim2.new(0.25, -4, 1, 0)
     btn.LayoutOrder = order
     btn.BackgroundColor3 = Color3.fromRGB(30, 30, 38)
     btn.Text = text
@@ -586,48 +621,101 @@ local btnTerrainColor = createButton(pageGraphics, "Terrain Color: Brown", 3)
 local btnSunRays = createButton(pageGraphics, "SunRays: ON", 4)
 local btnDof = createButton(pageGraphics, "Depth of Field: OFF", 5)
 
-local function createUIRow(parent, text, order)
+local function createUIRow(parent, text, order, minValue, maxValue, step, initialValue, suffix)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, 50)
+    row.Size = UDim2.new(1, 0, 0, 62)
     row.LayoutOrder = order
-    row.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    row.BackgroundColor3 = Color3.fromRGB(25, 28, 36)
     row.Parent = parent
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
+
     local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -10, 0, 20)
-    lbl.Position = UDim2.new(0, 5, 0, 5)
+    lbl.Size = UDim2.new(1, -76, 0, 22)
+    lbl.Position = UDim2.fromOffset(10, 5)
     lbl.BackgroundTransparency = 1
     lbl.Text = text
-    lbl.TextColor3 = Color3.fromRGB(200, 200, 200)
-    lbl.Font = Enum.Font.GothamSemibold
+    lbl.TextColor3 = Color3.fromRGB(220, 225, 235)
+    lbl.Font = Enum.Font.GothamMedium
     lbl.TextSize = 11
     lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.Parent = row
-    local minus = Instance.new("TextButton")
-    minus.Size = UDim2.new(0.5, -5, 0, 20)
-    minus.Position = UDim2.new(0, 5, 0, 25)
-    minus.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-    minus.Text = "-"
-    minus.TextColor3 = Color3.fromRGB(255, 255, 255)
-    minus.Font = Enum.Font.GothamBold
-    minus.Parent = row
-    Instance.new("UICorner", minus).CornerRadius = UDim.new(0, 4)
-    local plus = Instance.new("TextButton")
-    plus.Size = UDim2.new(0.5, -5, 0, 20)
-    plus.Position = UDim2.new(0.5, 0, 0, 25)
-    plus.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-    plus.Text = "+"
-    plus.TextColor3 = Color3.fromRGB(255, 255, 255)
-    plus.Font = Enum.Font.GothamBold
-    plus.Parent = row
-    Instance.new("UICorner", plus).CornerRadius = UDim.new(0, 4)
-    return lbl, minus, plus
+
+    local value = Instance.new("TextLabel")
+    value.Size = UDim2.fromOffset(62, 22)
+    value.Position = UDim2.new(1, -72, 0, 5)
+    value.BackgroundColor3 = Color3.fromRGB(39, 46, 60)
+    value.TextColor3 = Color3.fromRGB(115, 205, 255)
+    value.Font = Enum.Font.GothamSemibold
+    value.TextSize = 10
+    value.Parent = row
+    Instance.new("UICorner", value).CornerRadius = UDim.new(0, 5)
+
+    local track = Instance.new("TextButton")
+    track.Name = "SliderTrack"
+    track.Text = ""
+    track.AutoButtonColor = false
+    track.Size = UDim2.new(1, -20, 0, 8)
+    track.Position = UDim2.fromOffset(10, 42)
+    track.BackgroundColor3 = Color3.fromRGB(54, 61, 75)
+    track.Parent = row
+    Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
+
+    local fill = Instance.new("Frame")
+    fill.Name = "Fill"
+    fill.BorderSizePixel = 0
+    fill.BackgroundColor3 = Color3.fromRGB(65, 165, 225)
+    fill.Size = UDim2.new((initialValue-minValue)/(maxValue-minValue), 0, 1, 0)
+    fill.Parent = track
+    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+
+    local knob = Instance.new("Frame")
+    knob.Name = "Knob"
+    knob.AnchorPoint = Vector2.new(0.5, 0.5)
+    knob.Size = UDim2.fromOffset(14, 14)
+    knob.Position = UDim2.new((initialValue-minValue)/(maxValue-minValue), 0, 0.5, 0)
+    knob.BackgroundColor3 = Color3.fromRGB(240, 245, 255)
+    knob.Parent = track
+    Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
+
+    local current = initialValue
+    local function setValue(v)
+        v = math.clamp(v, minValue, maxValue)
+        v = minValue + math.floor(((v-minValue)/step) + 0.5) * step
+        v = math.clamp(v, minValue, maxValue)
+        current = v
+        local alpha = (v-minValue)/(maxValue-minValue)
+        fill.Size = UDim2.new(alpha, 0, 1, 0)
+        knob.Position = UDim2.new(alpha, 0, 0.5, 0)
+        value.Text = (step < 1 and string.format("%.1f", v) or tostring(math.floor(v + 0.5))) .. (suffix or "")
+    end
+    setValue(initialValue)
+
+    local sliding = false
+    local function updateFromX(x)
+        local alpha = math.clamp((x-track.AbsolutePosition.X)/math.max(track.AbsoluteSize.X, 1), 0, 1)
+        setValue(minValue + alpha*(maxValue-minValue))
+    end
+    track.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            sliding = true
+            updateFromX(input.Position.X)
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if sliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateFromX(input.Position.X)
+        end
+    end)
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then sliding = false end
+    end)
+    return lbl, setValue, function() return current end
 end
 
-local lblScale, btnScaleMinus, btnScalePlus = createUIRow(pageUI, "Scale: 1.0x", 1)
-local lblWidth, btnWidthMinus, btnWidthPlus = createUIRow(pageUI, "Lebar: 600px", 2)
-local lblHeight, btnHeightMinus, btnHeightPlus = createUIRow(pageUI, "Tinggi: 380px", 3)
-local lblTrans, btnTransMinus, btnTransPlus = createUIRow(pageUI, "Transparansi: 0%", 4)
+local lblScale, setScale, getScale = createUIRow(pageUI, "Skala Antarmuka", 1, 0.5, 2.0, 0.1, 1.0, "x")
+local lblWidth, setWidth, getWidth = createUIRow(pageUI, "Lebar Panel", 2, 300, 900, 10, 360, " px")
+local lblHeight, setHeight, getHeight = createUIRow(pageUI, "Tinggi Panel", 3, 200, 600, 10, 420, " px")
+local lblTrans, setTrans, getTrans = createUIRow(pageUI, "Transparansi Panel", 4, 0, 1, 0.05, 0, "%")
 
 local timeRow = Instance.new("Frame")
 timeRow.Size = UDim2.new(1, 0, 0, 35)
@@ -735,54 +823,58 @@ end)
 
 btnResetAll.MouseButton1Click:Connect(function() resetAll() end)
 
-btnScaleMinus.MouseButton1Click:Connect(function() 
-    State.Scale = math.max(0.5, State.Scale - 0.1) 
-    UIScale.Scale = State.Scale 
-    lblScale.Text = "Scale: " .. string.format("%.1f", State.Scale) .. "x" 
-end)
-btnScalePlus.MouseButton1Click:Connect(function() 
-    State.Scale = math.min(2.0, State.Scale + 0.1) 
-    UIScale.Scale = State.Scale 
-    lblScale.Text = "Scale: " .. string.format("%.1f", State.Scale) .. "x" 
-end)
-btnWidthMinus.MouseButton1Click:Connect(function() 
-    State.W = math.max(300, State.W - 20) 
-    MainFrame.Size = UDim2.new(0, State.W, 0, State.H) 
-    MainFrame.Position = UDim2.new(0.5, -State.W/2, 0.5, -State.H/2) 
-    lblWidth.Text = "Lebar: " .. State.W .. "px" 
-end)
-btnWidthPlus.MouseButton1Click:Connect(function() 
-    State.W = math.min(900, State.W + 20) 
-    MainFrame.Size = UDim2.new(0, State.W, 0, State.H) 
-    MainFrame.Position = UDim2.new(0.5, -State.W/2, 0.5, -State.H/2) 
-    lblWidth.Text = "Lebar: " .. State.W .. "px" 
-end)
-btnHeightMinus.MouseButton1Click:Connect(function() 
-    State.H = math.max(200, State.H - 20) 
-    MainFrame.Size = UDim2.new(0, State.W, 0, State.H) 
-    MainFrame.Position = UDim2.new(0.5, -State.W/2, 0.5, -State.H/2) 
-    lblHeight.Text = "Tinggi: " .. State.H .. "px" 
-end)
-btnHeightPlus.MouseButton1Click:Connect(function() 
-    State.H = math.min(600, State.H + 20) 
-    MainFrame.Size = UDim2.new(0, State.W, 0, State.H) 
-    MainFrame.Position = UDim2.new(0.5, -State.W/2, 0.5, -State.H/2) 
-    lblHeight.Text = "Tinggi: " .. State.H .. "px" 
-end)
-btnTransMinus.MouseButton1Click:Connect(function() 
-    State.Trans = math.max(0, State.Trans - 0.1) 
-    MainFrame.BackgroundTransparency = State.Trans 
-    lblTrans.Text = "Transparansi: " .. math.floor(State.Trans * 100) .. "%" 
-end)
-btnTransPlus.MouseButton1Click:Connect(function() 
-    State.Trans = math.min(1, State.Trans + 0.1) 
-    MainFrame.BackgroundTransparency = State.Trans 
-    lblTrans.Text = "Transparansi: " .. math.floor(State.Trans * 100) .. "%" 
+local function refreshPanelSize()
+    MainFrame.Size = UDim2.fromOffset(State.W, State.H)
+    MainFrame.Position = UDim2.new(0.5, -State.W/2, 0.5, -State.H/2)
+end
+
+local function syncUISettings()
+    State.Scale = getScale()
+    State.W = getWidth()
+    State.H = getHeight()
+    State.Trans = getTrans()
+    UIScale.Scale = State.Scale
+    MainFrame.BackgroundTransparency = State.Trans
+    refreshPanelSize()
+end
+
+-- Slider values are read live; update the panel when the user releases the slider.
+for _, slider in ipairs({
+    pageUI:FindFirstChildWhichIsA("Frame") and pageUI:FindFirstChild("SliderTrack", true),
+}) do
+    if slider then
+        slider.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                syncUISettings()
+            end
+        end)
+    end
+end
+for _, track in ipairs(pageUI:GetDescendants()) do
+    if track.Name == "SliderTrack" then
+        track.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then syncUISettings() end
+        end)
+    end
+end
+
+local bubbleDragging, bubbleDragStart, bubbleStartPos, bubbleMoved = false, nil, nil, false
+
+local function minimizePanel()
+    MainFrame.Visible = false
+    MiniBubble.Visible = true
+end
+
+MinimizeBtn.MouseButton1Click:Connect(minimizePanel)
+MiniBubble.MouseButton1Click:Connect(function()
+    if bubbleMoved then bubbleMoved = false; return end
+    MainFrame.Visible = true
+    MiniBubble.Visible = false
 end)
 
-CloseBtn.MouseButton1Click:Connect(function() 
-    resetAll() 
-    ScreenGui:Destroy() 
+CloseBtn.MouseButton1Click:Connect(function()
+    resetAll()
+    ScreenGui:Destroy()
 end)
 
 local dragging, dragStart, startPos
@@ -804,6 +896,30 @@ end)
 UserInputService.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         dragging = false
+    end
+end)
+
+-- Allow the minimized bubble to be repositioned on touch or mouse.
+MiniBubble.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        bubbleDragging = true
+        bubbleMoved = false
+        bubbleDragStart = input.Position
+        bubbleStartPos = MiniBubble.Position
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if bubbleDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - bubbleDragStart
+        if delta.Magnitude > 8 then bubbleMoved = true end
+        if bubbleMoved then
+            MiniBubble.Position = UDim2.new(bubbleStartPos.X.Scale, bubbleStartPos.X.Offset + delta.X, bubbleStartPos.Y.Scale, bubbleStartPos.Y.Offset + delta.Y)
+        end
+    end
+end)
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        bubbleDragging = false
     end
 end)
 
